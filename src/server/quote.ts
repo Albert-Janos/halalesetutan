@@ -1,6 +1,6 @@
 import { pagePath } from '../routes.ts'
 import { hasKey, parseEstimate } from '../estimate.ts'
-import { resolveService, urgencies } from '../pricing.config.ts'
+import { resolveServices, urgencies } from '../pricing.config.ts'
 import type { EstimateInput, Urgency } from '../pricing.config.ts'
 
 export const turnstileAction = 'quote'
@@ -48,15 +48,15 @@ export function parseQuote(value: Record<string, unknown>): Quote | null {
   const email = callback ? '' : clean('email', 254)
   const note = callback ? '' : clean('note', 800, true, true)
   const token = clean('token', 2048)
-  const interest = resolveService(value.interestService)
+  const interest = resolveServices(value.interestService)
   const estimate = value.estimate === null && callback
-    ? { service: interest, amounts: {}, zone: null, floor: null, lift: null }
+    ? { services: interest, amounts: {}, zone: null, floor: null, lift: null }
     : parseEstimate(value.estimate, callback)
   const urgency = callback ? null : value.urgency
   const step = value.step
   const sourcePath = pagePath(value.sourcePath)
   const landingPath = pagePath(value.landingPath)
-  if ((value.interestService != null && !interest) || !sourcePath || !landingPath || !name || town === null || !phone || email === null ||
+  if ((value.interestService != null && !interest.length) || !sourcePath || !landingPath || !name || town === null || !phone || email === null ||
     note === null || address === null || timing === null || !token || !estimate || value.privacy !== true ||
     (!callback && !/^[^\s@<>(),;:"\\]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/i.test(email)) ||
     (urgency !== null && !hasKey(urgencies, urgency)) ||

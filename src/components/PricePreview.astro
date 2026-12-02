@@ -9,9 +9,10 @@ import QuoteForm from './QuoteForm.astro'
   <p class="eyebrow" data-step-label></p>
   <section data-stage="1">
     <h3 tabindex="-1">Miben kér segítséget?</h3>
+    <p>Egyszerre több szolgáltatást is kiválaszthat.</p>
     <div class="price-choices service-choices">
       {Object.entries(flows).map(([id, flow]) => <label>
-        <input type="radio" name="price-service" value={id} />
+        <input type="checkbox" name="price-service" value={id} />
         <span><strong>{flow.title}</strong><br />{flow.description}</span>
       </label>)}
     </div>

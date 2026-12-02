@@ -1,4 +1,4 @@
-import { flows, items, pricing, removal } from './pricing.config.ts'
+import { combinedFlow, flows, items, parseServices, pricing, removal, resolveServices } from './pricing.config.ts'
 import type { EstimateInput, Item } from './pricing.config.ts'
 
 export const formatFt = (value: number) => new Intl.NumberFormat('hu-HU').format(value) + ' Ft'
@@ -23,13 +23,17 @@ export function quantity(value: unknown, integer = false, max = 10000) {
 export function parseEstimate(value: unknown, partial = false): EstimateInput | null {
   if (!record(value) || !record(value.amounts)) return null
   const { service, zone, floor, lift } = value
-  if (!(partial && service === null) && !hasKey(flows, service)) return null
+  const services = Object.hasOwn(value, 'services')
+    ? (Object.hasOwn(value, 'service') ? null : parseServices(value.services))
+    : service === null && partial ? [] : hasKey(flows, service) || service === 'teljes-koru' ? resolveServices(service) : null
+  if (!services || (!partial && !services.length)) return null
   if (!(partial && (zone === null || zone === 'outside')) && !hasKey(pricing.zones, zone)) return null
-  const flow = hasKey(flows, service) ? flows[service] : null
-  const allowed: readonly Item[] = flow ? [...flow.work, ...flow.extras] : []
+  const { work, extras } = combinedFlow(services)
+  const allowed = [...work, ...extras]
   const amounts: EstimateInput['amounts'] = {}
-  for (const id of Object.keys(value.amounts)) {
-    if (!hasKey(items, id) || !allowed.includes(id)) return null
+  if (Object.keys(value.amounts).some(id => !hasKey(items, id) || !allowed.includes(id))) return null
+  for (const id of Object.keys(items) as Item[]) {
+    if (!Object.hasOwn(value.amounts, id)) continue
     const amount = quantity(value.amounts[id], id === 'textiles')
     if (amount === null) return null
     if (amount > 0) amounts[id] = amount
@@ -40,20 +44,20 @@ export function parseEstimate(value: unknown, partial = false): EstimateInput | 
   const moving = needsRemoval(amounts)
   if (!partial && moving && (floor === null || (Number(floor) > 0 && lift === null))) return null
   return {
-    service: service as EstimateInput['service'], amounts, zone: zone as EstimateInput['zone'],
+    services, amounts, zone: zone as EstimateInput['zone'],
     floor: moving && floor !== null ? Number(floor) : null,
     lift: moving && Number(floor) > 0 ? lift as boolean | null : null,
   }
 }
 
 export function estimatePrice(input: EstimateInput) {
-  const flow = input.service ? flows[input.service] : null
+  const { extras: optional } = combinedFlow(input.services)
   const fees = (Object.keys(items) as Item[]).flatMap(id => {
     const amount = input.amounts[id] ?? 0
     if (!amount) return []
     const item = items[id]
     const billed = 'block' in item ? Math.ceil(Math.round(amount * 100) / (item.block * 100)) : amount
-    return [{ id, label: item.label, quantity: amount, unit: item.unit, billed, billingUnit: unitLabel(id), unitNet: item.net, net: Math.round(billed * item.net), extra: Boolean((flow?.extras as readonly Item[] | undefined)?.includes(id)) }]
+    return [{ id, label: item.label, quantity: amount, unit: item.unit, billed, billingUnit: unitLabel(id), unitNet: item.net, net: Math.round(billed * item.net), extra: optional.includes(id) }]
   })
   const material = input.amounts.fluidSurface ? Number(pricing.materialHandlingNet) : 0
   const work = fees.filter(fee => !fee.extra).reduce((sum, fee) => sum + fee.net, 0)

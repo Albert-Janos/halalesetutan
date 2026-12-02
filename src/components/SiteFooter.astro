@@ -35,7 +35,8 @@ const nav = [['Árak', '/arak/'], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tu
 <script>
   import { wireMeasurement } from '../client/measurement'
   wireMeasurement()
-  import { resolveService } from '../pricing.config'
+  import { resolveServices } from '../pricing.config'
+  import type { QuoteInterest } from '../site'
   import { journeyLink, pagePath } from '../routes'
 
   const link = document.querySelector<HTMLAnchorElement>('[data-carry-journey]')
@@ -43,7 +44,7 @@ const nav = [['Árak', '/arak/'], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tu
     const query = new URLSearchParams(location.search)
     const source = pagePath(query.get('from')) ?? '/arak/'
     const selection = query.get('service')
-    const service = resolveService(selection) ?? undefined
+    const service = resolveServices(selection).length ? selection as QuoteInterest : undefined
     link.href = journeyLink('/kapcsolat/', source, service)
   }
 </script>

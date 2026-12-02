@@ -21,9 +21,8 @@ A nettó árak, a kiszállási zónák, az emeleti felár, az ÁFA és az automa
 | Normál lakás- és hagyatékkiürítés | Nem szennyezett tárgyak térfogata | Szennyezett tárgyaknál átvezetés a haláleset utáni kiürítésbe a normál térfogat megőrzésével |
 | Extrém takarítás | Normál és szennyezett lomok, általánosan szennyezett és testnedves felületek | Ózon, ULV |
 | Fertőtlenítés és szagtalanítás | Választott felületkezelés, ózon vagy ULV | Több kezelés kombinálható |
-| Teljes körű takarítás és kiürítés | Mind a négy elszállítási és mindkét felületi kategória | Ózon, ULV |
 
-Minden útvonal után kiszállási területet kérünk. Emeletet és liftet csak elszállítandó mennyiségnél. A főoldali kártyák és a szolgáltatási oldalak a releváns útvonalat előválasztják. A teljes egységárlista az Árak oldalon jelenik meg három táblázatban. A Rólunk és Kapcsolat általános tájékoztatást ad, külön egységárlista nélkül.
+Egyszerre több szolgáltatás választható. A közös tételek egy mennyiségi mezőt kapnak, és egyszer kerülnek az összegbe. Az elsődleges munkatétel minden kiválasztott szolgáltatásnál elsőbbséget élvez a kiegészítővel szemben. A korábbi teljes körű hivatkozás előválasztja a haláleset utáni takarítást és kiürítést. Az egyesített tételek után kiszállási területet kérünk. Emeletet és liftet csak elszállítandó mennyiségnél. A főoldali kártyák és a szolgáltatási oldalak a releváns útvonalat előválasztják. A teljes egységárlista az Árak oldalon jelenik meg három táblázatban. A Rólunk és Kapcsolat általános tájékoztatást ad, külön egységárlista nélkül.
 
 ## Beküldés
 

@@ -295,3 +295,5 @@ footer :focus-visible, .callout :focus-visible { outline-color: #b6d2e5; }
 @media (max-width: 480px) {
   .unit-table th, .unit-table td { padding: .4rem .24rem; font-size: .82rem; }
 }
+
+#kalkulator, .calculator #arak { scroll-margin-top: 16px; }

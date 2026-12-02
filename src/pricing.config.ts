@@ -33,12 +33,11 @@ export const flows = {
   hagyatek: { title: 'Normál lakás- és hagyatékkiürítés', description: 'Nem szennyezett bútorok és ingóságok elszállítása.', work: ['normal'], extras: [] },
   extrem: { title: 'Extrém takarítás', description: 'Elhanyagolt vagy felhalmozással érintett ingatlanok rendbetétele.', work: ['normal', 'contaminated', ...surfaces], extras: treatments },
   fertotlenites: { title: 'Fertőtlenítés és szagtalanítás', description: 'Felületkezelés, ózonos szagtalanítás és ULV-fertőtlenítés.', work: [], extras: [...surfaces, ...treatments] },
-  'teljes-koru': { title: 'Teljes körű takarítás és kiürítés', description: 'A takarítási, fertőtlenítési és kiürítési munkák együtt.', work: [...removal, ...surfaces], extras: treatments },
 } as const satisfies Record<string, Flow>
 export type Service = keyof typeof flows
 export type Zone = keyof typeof pricing.zones | 'outside'
 export type EstimateInput = {
-  service: Service | null
+  services: Service[]
   amounts: Partial<Record<Item, number>>
   zone: Zone | null
   floor: number | null
@@ -47,8 +46,29 @@ export type EstimateInput = {
 export const urgencies = { urgent: 'Sürgős', today: 'Ma', flexible: 'Egyeztethető' } as const
 export type Urgency = keyof typeof urgencies
 
-export function resolveService(value: unknown): Service | null {
-  if (value === 'specialis') return 'halaleset'
-  if (value === 'szagtalanitas') return 'fertotlenites'
-  return typeof value === 'string' && Object.hasOwn(flows, value) ? value as Service : null
+const serviceIds = Object.keys(flows) as Service[]
+
+export function resolveServices(value: unknown): Service[] {
+  if (value === 'teljes-koru') return ['halaleset', 'kiurites']
+  if (value === 'specialis') return ['halaleset']
+  if (value === 'szagtalanitas') return ['fertotlenites']
+  return serviceIds.filter(id => id === value)
+}
+
+export function parseServices(value: unknown): Service[] | null {
+  if (!Array.isArray(value) || value.length > serviceIds.length) return null
+  const services = serviceIds.filter(id => value.includes(id))
+  return services.length === value.length ? services : null
+}
+
+export function serviceNames(services: readonly Service[]) {
+  return services.map(id => flows[id].title).join(', ')
+}
+
+export function combinedFlow(services: readonly Service[]) {
+  const work = [...new Set<Item>(services.flatMap<Item>(id => flows[id].work))]
+  const extras = [...new Set<Item>(services.flatMap<Item>(id => flows[id].extras))]
+    .filter(id => !work.includes(id))
+  const optionalRemoval: Item[] = services.includes('halaleset') ? dirtyRemoval.filter(id => extras.includes(id)) : []
+  return { work, extras, optionalRemoval }
 }

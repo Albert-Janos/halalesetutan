@@ -122,11 +122,11 @@ const equipment = [
         <ol class="timeline">{steps.map(([title, detail], i) => <li><span>{i + 1}</span><h3>{title}</h3><p>{detail}</p></li>)}</ol>
       </section>
 
-      <section class="section pale" id="arak"><div class="wrap split calculator">
+      <section class="section pale"><div class="wrap split calculator">
         <div>
           <p class="eyebrow">Tájékozódás az árakról</p>
-          <h2>Online árkalkulátor</h2>
-          <p>Válassza ki a munkát, amelyben segítséget kér. A pontos árajánlathoz a területet, a kiszállási zónát és a kiegészítő teendőket is egyeztetjük.</p>
+          <h2 id="arak">Online árkalkulátor</h2>
+          <p>Válassza ki, mely munkákban kér segítséget. A pontos árajánlathoz a területet, a kiszállási zónát és a kiegészítő teendőket is egyeztetjük.</p>
           <ul class="checks"><li><Check />Ingyenes előzetes felmérés</li><li><Check />Előre egyeztetett költségek</li><li><Check />Számla, készpénzes vagy átutalásos fizetés</li></ul>
         </div>
         <PricePreview />

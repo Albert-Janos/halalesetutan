@@ -1,5 +1,5 @@
 import { estimatePrice, formatFt, lineDescription, hasKey } from '../estimate.ts'
-import { flows, items, pricing, urgencies } from '../pricing.config.ts'
+import { items, pricing, serviceNames, urgencies } from '../pricing.config.ts'
 import { site } from '../site.ts'
 import type { Quote } from './quote.ts'
 
@@ -18,7 +18,7 @@ function message(title: string, entries: Entry[], end = '') {
 export function quoteEmails(quote: Quote, id: string, received: Date, privacyVersion: string) {
   const input = quote.estimate
   const result = input && estimatePrice(input)
-  const service = input?.service ? flows[input.service].title : 'Nincs kiválasztva'
+  const service = serviceNames(input?.services ?? []) || 'Nincs kiválasztva'
   const callback = quote.kind === 'callback'
   const date = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' }).format(received)
   const row = (label: string, value: string): Entry => ({ label, value })
@@ -50,7 +50,7 @@ export function quoteEmails(quote: Quote, id: string, received: Date, privacyVer
   ]
   const title = callback ? 'Új visszahíváskérés' : 'Új szolgáltatási igény'
   const business = {
-    subject: callback ? title + (input?.service ? ` – ${service}` : '') : `${title} – ${service} – ${quote.town}`,
+    subject: callback ? title + (input?.services.length ? ` – ${service}` : '') : `${title} – ${service} – ${quote.town}`,
     ...message(title, [
       row('Kalkuláció azonosítója', id), row('Beérkezés (budapesti idő)', date), ...contact, ...details,
       ...(quote.step ? [row('Kalkuláció lépése', String(quote.step))] : []),

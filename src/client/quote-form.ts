@@ -1,5 +1,5 @@
 import { measure } from './measurement.ts'
-import { flows, resolveService } from '../pricing.config.ts'
+import { resolveServices, serviceNames } from '../pricing.config.ts'
 import type { Estimate } from '../estimate.ts'
 import { pagePath } from '../routes.ts'
 import type { EstimateInput } from '../pricing.config.ts'
@@ -67,10 +67,11 @@ export function wireQuoteForm(form: HTMLFormElement, context: () => Context = ()
   const status = feedback.querySelector<HTMLElement>('[role="status"]')!
   const key = form.dataset.sitekey
   const service = form.dataset.kind === 'service'
-  const interest = resolveService(new URLSearchParams(location.search).get('service'))
+  const interest = new URLSearchParams(location.search).get('service')
+  const interestedServices = resolveServices(interest)
   const interestLabel = form.querySelector<HTMLElement>('[data-interest]')
-  if (interest && interestLabel) {
-    interestLabel.textContent = flows[interest].title
+  if (interestedServices.length && interestLabel) {
+    interestLabel.textContent = serviceNames(interestedServices)
     interestLabel.hidden = false
   }
   if (key) button.disabled = false
@@ -94,7 +95,7 @@ export function wireQuoteForm(form: HTMLFormElement, context: () => Context = ()
     if (service && (!estimate || !approved)) return
     const input = {
       kind: service ? 'service' : 'callback',
-      sourcePath, landingPath, interestService: estimate ? null : interest, step: step ?? null,
+      sourcePath, landingPath, interestService: estimate || !interestedServices.length ? null : interest, step: step ?? null,
       name: values.get('name'), phone: values.get('phone'), town: values.get('town'),
       email: values.get('email'), address: values.get('address'), timing: values.get('timing'),
       note: values.get('note'), website: values.get('website'), privacy: values.has('privacy'),
