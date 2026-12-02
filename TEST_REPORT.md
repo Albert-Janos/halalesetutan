@@ -54,3 +54,34 @@ A fejlesztői végpont hiányzó szolgáltatói konfigurációnál 503 választ 
 - 35 belső útvonal és szakaszhivatkozás, a főoldali kártyák két célhivatkozása, valamint a mobilmenü ellenőrizve.
 - A hat meglévő kalkulátoropció előtöltése és kapcsolt ajánlatkérője működik. Az extrém takarítási ajánlatkérés szolgáltatásneve és forrásútvonala a szerver tesztjében szerepel.
 - A 12 automatizált teszt, a statikus build és a TypeScript-ellenőrzés átment. A teszt nem küld e-mailt.
+
+## Élesítés-előkészítés
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Zárolt telepítés, Node és Astro | Node 24.22.3 és npm 11.19.1. A statikus build hét kereskedelmi oldalból, külön 404-ből és sitemapból áll. |
+| TypeScript és Astro diagnosztika | 33 fájl, 0 hiba, 0 figyelmeztetés |
+| `npm test` | 12 sikeres, 0 sikertelen, 0 kihagyott. Ebben szerepel 20 160 árazási kombináció, az API és a kliens egyezése, a forrás, a spamvédelem és a hibatűrés. |
+| Böngésző | Chromium, hét oldal 320, 360, 390, 430, 768, 1024, 1440 és 1920 px-en. Az 56 kombinációban nem volt vízszintes túlcsordulás, törött kép vagy konzolhiba. |
+| Navigáció és kalkulátor | 24 egyedi útvonal vagy horgony, telefonos CTA, mobilmenü és Escape, GYIK, előválasztás, személyes adat nélküli becslés és extrém ajánlatkérő érdeklődés |
+| Helyi Cloudflare Pages | A Wrangler lefordította a Functions kódot. A főoldal 200, a régi útvonal queryt megőrző 301, az ismeretlen útvonal 404. Ellenőrizve a statikus fejlécek, az árbecslés egyezése, az origin- és méretkorlát. |
+| Metaadatok | Hét egyedi cím, leírás és canonical, Open Graph, érvényes JSON-LD szintaxis és hét URL a sitemapban. |
+| Indexelés | Alapbuild és `work` zászlóval is védett. A helyi szimulált `main` buildben a zászló engedélyezi a hét oldal indexelését, a 404 továbbra is noindex. |
+| Képernyőképek | 7 teljes desktop kép 1440 px-en és 7 teljes mobilkép 390 px-en, a jelenlegi illusztrációkkal. |
+| Titkok és adatkezelés | Az `.env` és a `.dev.vars` kizárt. A követett változólista üres értékeket tartalmaz. Az elérhető Git-előzményben a keresett Resend-, GitHub- és privátkulcs-mintákra nem volt találat. |
+
+A Resend és a Turnstile automatizált tesztjei injektált HTTP-válaszokat, a tárolási tesztek helyi SQLite-ot használnak. Éles kézbesítés, valódi Turnstile widget, csatlakoztatott felhős D1, Cloudflare HTTPS, apex/www domain és analitikai célfiók további ellenőrzést igényel. A küldőgomb a helyi konfigurációban inaktív maradt.
+
+### Mobil Lighthouse
+
+Helyi statikus build, Chromium, alapértelmezett mobil szimuláció. Az LCP és a CLS laborérték. Az INP-hez valós interakciós adatok vagy külön mérési forgatókönyv szükséges. A SEO-pontszámot a szándékos indexelési tiltás is befolyásolja. A végleges képek beillesztése után a mérést meg kell ismételni.
+
+| Oldal | Performance | Accessibility | Best Practices | SEO | LCP | CLS |
+|---|---:|---:|---:|---:|---:|---:|
+| / | 96 | 100 | 100 | 69 | 2,79 s | 0,000 |
+| /arak/ | 100 | 100 | 100 | 69 | 0,76 s | 0,000 |
+| /specialis-takaritas/ | 95 | 100 | 100 | 69 | 3,00 s | 0,000 |
+| /extrem-takaritas/ | 96 | 100 | 100 | 69 | 2,71 s | 0,000 |
+| /hagyatekkiurites/ | 96 | 100 | 100 | 69 | 2,86 s | 0,000 |
+| /rolunk/ | 99 | 100 | 100 | 69 | 2,26 s | 0,000 |
+| /kapcsolat/ | 100 | 98 | 100 | 69 | 0,76 s | 0,000 |

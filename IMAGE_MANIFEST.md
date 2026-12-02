@@ -23,3 +23,16 @@ A végleges fotók megrendelői anyagok. Az előnézet jelenlegi illusztrációi
 Az anyag legyen dokumentarista, visszafogott és ügyfélazonosítóktól mentes. A saját felszerelést a ténylegesen átadott képekkel mutatjuk be.
 
 Az extrém takarítás három képe generált előnézeti illusztráció. A végleges műhelyfotókhoz kerülendő a sokkoló szennyeződés, az ügyfél azonosíthatósága és a megrendezett előtte–utána állítás.
+
+## Átmeneti képanyag és mobilváltozatok
+
+A Windows Asztalon lévő mappa átadásra vár. A táblázatban szereplő 18 megrendelői fotó azonosítása és véglegesítése ezért nyitott. A már meglévő illusztrációk jelennek meg, köztük a főoldali hero (`hero-01.webp`), a szolgáltatáskártyák és két szolgáltatási oldal közös képe (`service-preview.webp`), a főoldali lakószoba (`result-02.webp`), az extrém takarítás három képe, valamint a térkép-, jármű- és felszerelésrajz.
+
+| Mobil WebP | Méret | Eredeti → mobil, bájt |
+|---|---:|---:|
+| `hero-01-720.webp` | 720×625 | 128 480 → 53 048 |
+| `extrem-hero-720.webp` | 720×480 | 167 760 → 53 300 |
+| `extrem-work-720.webp` | 720×480 | 166 380 → 53 294 |
+| `extrem-result-720.webp` | 720×480 | 169 688 → 43 854 |
+
+A mobilváltozatok metaadatok nélkül készültek és `srcset` útján választhatók. A 3:2 extrém illusztrációk és a meglévő főoldali hero aránya megmaradt.
