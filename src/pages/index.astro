@@ -1,8 +1,9 @@
 ---
+import PageMetadata from '../components/PageMetadata.astro'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/inter/wght.css'
 import '../styles/site.css'
-import { ArrowDown, Check, ChevronDown, Clock3, MapPin, Menu, Phone, ShieldCheck, Truck, UsersRound, Moon, Sparkles, Wind, Droplets, Wrench, Mail } from '@lucide/astro'
+import { ArrowDown, Check, ChevronDown, Clock3, Phone, ShieldCheck, Truck, UsersRound, Moon, Sparkles, Wind, Droplets, Wrench, Mail } from '@lucide/astro'
 import { site, services, money, steps, faqs } from '../site'
 import PricePreview from '../components/PricePreview.astro'
 import QuoteForm from '../components/QuoteForm.astro'
@@ -31,10 +32,7 @@ const equipment = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="Haláleset utáni takarítás, fertőtlenítés és hagyatékkiürítés Budapesten és 100 km-es körzetében. Diszkrét segítség 0–24 órában." />
-    <link rel="icon" href="/logos/pajzs.svg" type="image/svg+xml" />
-    <title>Haláleset utáni takarítás és fertőtlenítés | Haláleset Után</title>
+    <PageMetadata title="Haláleset utáni takarítás és fertőtlenítés" description="Haláleset utáni takarítás, fertőtlenítés és hagyatékkiürítés Budapesten és 100 km-es körzetében. Diszkrét segítség 0–24 órában." />
   </head>
   <body id="fooldal">
     <SiteHeader />
@@ -57,7 +55,7 @@ const equipment = [
             </div>
           </div>
           <figure class="hero-media">
-            <img src="/images/hero-01.webp" alt="Illusztráció: takarító szakemberek felszereléssel egy lakás előterében" width="1346" height="1169" fetchpriority="high" />
+            <img src="/images/hero-01.webp" srcset="/images/hero-01-720.webp 720w, /images/hero-01.webp 1346w" sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1200px) 45vw, 540px" alt="Illusztráció: takarító szakemberek felszereléssel egy lakás előterében" width="1346" height="1169" fetchpriority="high" />
             <figcaption>Illusztráció</figcaption>
           </figure>
         </div>

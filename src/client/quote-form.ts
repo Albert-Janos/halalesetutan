@@ -1,3 +1,4 @@
+import { measure } from './measurement.ts'
 import { quoteInterests } from '../site.ts'
 import { pagePath } from '../routes.ts'
 import type { EstimateInput } from '../pricing.config.ts'
@@ -75,6 +76,7 @@ export function wireQuoteForm(form: HTMLFormElement, estimate: () => EstimateInp
     status.textContent = message
   }
 
+  form.addEventListener('input', () => measure('quote_start'), { once: true })
   form.addEventListener('submit', async event => {
     event.preventDefault()
     if (!key || busy || accepted || !form.reportValidity()) return
@@ -108,6 +110,7 @@ export function wireQuoteForm(form: HTMLFormElement, estimate: () => EstimateInp
         return
       }
       accepted = true
+      measure('quote_accepted')
       form.reset()
       announce(`Beérkezett az ajánlatkérése. Azonosító: ${data.id}.${data.confirmation === 'failed' ? ' A visszaigazoló e-mailt nem sikerült elküldeni.' : ''}`)
     } catch {

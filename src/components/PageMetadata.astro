@@ -1,0 +1,69 @@
+---
+import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import interExt from '@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2?url'
+import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url'
+import manropeExt from '@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2?url'
+import { indexingEnabled } from '../indexing.mjs'
+import { site, faqs } from '../site'
+
+const { title, description, service } = Astro.props as {
+  title: string
+  description: string
+  service?: string
+}
+const canonical = new URL(Astro.url.pathname, Astro.site).href
+const errorPage = Astro.url.pathname === '/404.html' || Astro.url.pathname === '/404/'
+const home = Astro.url.pathname === '/'
+const businessId = new URL('#vallalkozas', Astro.site).href
+const image = new URL(service === 'Extrém takarítás' ? '/images/extrem-hero.webp' : '/images/hero-01.webp', Astro.site).href
+const graph: object[] = [{
+  '@type': 'LocalBusiness',
+  '@id': businessId,
+  name: site.name,
+  url: Astro.site!.href,
+  telephone: site.phone,
+  email: site.email,
+  areaServed: site.area,
+}]
+if (home) {
+  graph.push({
+    '@type': 'WebSite', name: site.name, url: canonical, inLanguage: 'hu',
+    publisher: { '@id': businessId },
+  }, {
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(([question, answer]) => ({
+      '@type': 'Question', name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
+  })
+} else {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Főoldal', item: Astro.site!.href },
+      { '@type': 'ListItem', position: 2, name: title, item: canonical },
+    ],
+  })
+}
+if (service) {
+  graph.push({
+    '@type': 'Service', name: service, description, url: canonical,
+    areaServed: site.area, provider: { '@id': businessId },
+  })
+}
+const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')
+---
+{[inter, interExt, manrope, manropeExt].map(href => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin="anonymous" />)}
+<title>{title} | Haláleset Után</title>
+<meta name="description" content={description} />
+{(!indexingEnabled || errorPage) && <meta name="robots" content="noindex, nofollow" />}
+{!errorPage && <link rel="canonical" href={canonical} />}
+<link rel="icon" href="/logos/pajzs.svg" type="image/svg+xml" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="hu_HU" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<script type="application/ld+json" set:html={structuredData} />

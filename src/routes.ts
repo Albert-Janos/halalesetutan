@@ -13,7 +13,10 @@ export const servicePaths = {
 } as const
 
 export type LandingService = keyof typeof servicePaths
-const paths = new Set<string>(['/', '/arak/', '/rolunk/', '/kapcsolat/', ...Object.values(servicePaths).map(path => path.split('#')[0])])
+export const commercialPaths = [
+  '/', '/arak/', '/specialis-takaritas/', extremePath, '/hagyatekkiurites/', '/rolunk/', '/kapcsolat/',
+] as const
+const paths = new Set<string>(commercialPaths)
 
 export function pagePath(value: unknown) {
   if (value === retiredTreatmentPath) return extremePath

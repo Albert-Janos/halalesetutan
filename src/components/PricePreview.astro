@@ -74,6 +74,7 @@ const stepLabels = ['Munka', 'Becsült ár', 'Ajánlatkérés']
 <script>
   import { estimatePrice, estimateSummary, formatFt, individualMessage, parseEstimate } from '../estimate'
   import { services } from '../site'
+  import { measure } from '../client/measurement'
   import { wireQuoteForm } from '../client/quote-form'
   import type { EstimateInput } from '../pricing.config'
 
@@ -88,6 +89,7 @@ const stepLabels = ['Munka', 'Becsült ár', 'Ajánlatkérés']
     const items = preview.querySelector('.estimate-items')!
     const firstNext = preview.querySelector<HTMLButtonElement>('[data-details]')!
     let input: EstimateInput | null = null
+    let started = false
 
     function show(step: number, panel = 0, focus = true) {
       panels.forEach((element, index) => { element.hidden = index !== panel })
@@ -135,7 +137,11 @@ const stepLabels = ['Munka', 'Becsült ár', 'Ajánlatkérés']
       if (option) option.checked = true
     }
     firstNext.disabled = !selectedService()
-    firstNext.addEventListener('click', () => show(0, 1))
+    firstNext.addEventListener('click', () => {
+      if (!started) measure('calculator_start')
+      started = true
+      show(0, 1)
+    })
     preview.querySelector('[data-service]')?.addEventListener('click', () => show(0))
     preview.querySelector('[data-estimate]')?.addEventListener('click', () => {
       input = parseEstimate({
@@ -144,6 +150,7 @@ const stepLabels = ['Munka', 'Becsült ár', 'Ajánlatkérés']
       })
       if (!input) return
       renderResult(input)
+      measure('calculator_complete')
       show(1)
     })
     preview.querySelector('[data-edit]')?.addEventListener('click', () => show(0, 1))
