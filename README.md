@@ -1,0 +1,16 @@
+# Haláleset Után
+
+Magyar nyelvű főoldal Astro és TypeScript alapokon. Az első munkafázis előnézete a design és a teljes főoldal átnézésére szolgál.
+
+## Indítás
+
+A tesztelt Node-verziót a `.node-version` rögzíti.
+
+```bash
+npm ci
+ASTRO_TELEMETRY_DISABLED=1 npm run dev -- --host 127.0.0.1 --port 3000 --strictPort
+```
+
+Helyben nyissa meg a `http://127.0.0.1:3000/` címet. A statikus buildhez futtassa az `ASTRO_TELEMETRY_DISABLED=1 npm run build` parancsot. A kimenet a `dist/` mappába kerül.
+
+A főoldal üzleti adatai a `src/site.ts` fájlban, a design tokenek a `src/styles/site.css` fájlban találhatók. Lásd még [Designrendszer](DESIGN_SYSTEM.md), [Tartalmi térkép](CONTENT_MAP.md), [Képigény](IMAGE_MANIFEST.md), [Ellenőrzések](TEST_REPORT.md) és [Hiányzó adatok](MISSING_INFORMATION.md).
