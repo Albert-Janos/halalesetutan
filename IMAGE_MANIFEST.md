@@ -24,15 +24,28 @@ Az anyag legyen dokumentarista, visszafogott és ügyfélazonosítóktól mentes
 
 Az extrém takarítás három képe generált előnézeti illusztráció. A végleges műhelyfotókhoz kerülendő a sokkoló szennyeződés, az ügyfél azonosíthatósága és a megrendezett előtte–utána állítás.
 
-## Átmeneti képanyag és mobilváltozatok
+## Beillesztve a `kepek-halaleset.zip` csomagból
 
-A Windows Asztalon lévő mappa átadásra vár. A táblázatban szereplő 18 megrendelői fotó azonosítása és véglegesítése ezért nyitott. A már meglévő illusztrációk jelennek meg, köztük a főoldali hero (`hero-01.webp`), a szolgáltatáskártyák és két szolgáltatási oldal közös képe (`service-preview.webp`), a főoldali lakószoba (`result-02.webp`), az extrém takarítás három képe, valamint a térkép-, jármű- és felszerelésrajz.
+Mind a kilenc PNG tartalma megfelelt a főoldali képhelyének. A forrásfájlok megmaradtak. A középre igazított 3:2 vágások két WebP-méretben, EXIF és egyéb profiladatok nélkül készültek. A weboldal a képeket illusztrációként jelöli, eredetük nincs igazolva.
 
-| Mobil WebP | Méret | Eredeti → mobil, bájt |
-|---|---:|---:|
-| `hero-01-720.webp` | 720×625 | 128 480 → 53 048 |
-| `extrem-hero-720.webp` | 720×480 | 167 760 → 53 300 |
-| `extrem-work-720.webp` | 720×480 | 166 380 → 53 294 |
-| `extrem-result-720.webp` | 720×480 | 169 688 → 43 854 |
+| Képazonosító | Tényleges tartalom | Eredeti PNG | Desktop WebP | Mobil WebP |
+|---|---|---:|---:|---:|
+| `HOME-HERO-01` | Védőruhás takarítók a lakószobában | 2 570 097 B | 1440 px, 161 432 B | 720 px, 53 604 B |
+| `HOME-OFFER-01` | Padló felmosása | 1 982 895 B | 900 px, 51 154 B | 600 px, 30 846 B |
+| `HOME-OFFER-02` | Asztal tisztítása | 1 921 363 B | 900 px, 39 342 B | 600 px, 23 476 B |
+| `HOME-OFFER-03` | Előkészített védőfelszerelés | 2 151 811 B | 900 px, 64 980 B | 600 px, 36 432 B |
+| `HOME-OFFER-04` | Szagtalanító készülék | 1 981 056 B | 900 px, 45 126 B | 600 px, 25 546 B |
+| `HOME-OFFER-05` | Tárgyak dobozolása | 2 060 462 B | 900 px, 56 350 B | 600 px, 32 476 B |
+| `HOME-OFFER-06` | Kiürített szoba | 2 050 936 B | 900 px, 46 758 B | 600 px, 24 500 B |
+| `HOME-ROOM-01` | Rendezett, napfényes lakószoba | 2 295 736 B | 1200 px, 114 552 B | 720 px, 53 372 B |
+| `HOME-EQUIP-01` | Ipari takarítógépek | 2 551 700 B | 1200 px, 153 412 B | 720 px, 76 696 B |
 
-A mobilváltozatok metaadatok nélkül készültek és `srcset` útján választhatók. A 3:2 extrém illusztrációk és a meglévő főoldali hero aránya megmaradt.
+## Hiányzó képek
+
+- Főoldal: `HOME-TEAM-01`, `HOME-VAN-01`.
+- Speciális takarítás: `SPECIAL-HERO-01`.
+- Extrém takarítás: `EXTREME-HERO-01`, `EXTREME-WORK-01`, `EXTREME-RESULT-01`.
+- Hagyatékkiürítés: `ESTATE-HERO-01`.
+- Rólunk: `ABOUT-TEAM-01`, `ABOUT-VAN-01`.
+
+A hiányzó képhelyeken a meglévő illusztrációk használhatók. A Kapcsolat térképe továbbra is a meglévő SVG.

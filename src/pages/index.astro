@@ -1,4 +1,5 @@
 ---
+import HomePhoto from '../components/HomePhoto.astro'
 import PageMetadata from '../components/PageMetadata.astro'
 import '@fontsource-variable/manrope/wght.css'
 import '@fontsource-variable/inter/wght.css'
@@ -11,6 +12,15 @@ import QuoteForm from '../components/QuoteForm.astro'
 import SiteHeader from '../components/SiteHeader.astro'
 import { servicePaths } from '../routes'
 import SiteFooter from '../components/SiteFooter.astro'
+const offerPhotos = {
+  halaleset: ['01', 'Védőruhás takarítók felmossák a nappali padlóját'],
+  fertotlenites: ['02', 'Védőruhás takarító permetezővel és kendővel tisztít egy asztalt'],
+  specialis: ['03', 'Előkészített védőruha, légzésvédők és kesztyűk'],
+  szagtalanitas: ['04', 'Szagtalanító készülék és tisztítószerek a szoba padlóján'],
+  hagyatek: ['05', 'Védőruhás személy dobozokba válogatja a lakásban maradt tárgyakat'],
+  'teljes-koru': ['06', 'Kiürített, napfényes szoba parkettával'],
+} as const
+const splitPhotoSizes = '(max-width: 680px) calc(100vw - 40px), (max-width: 1320px) 46vw, 620px'
 const trust = [
   { icon: Clock3, label: '0–24 órás munkavégzés' },
   { icon: ShieldCheck, label: 'Diszkrét kiszállás' },
@@ -55,7 +65,7 @@ const equipment = [
             </div>
           </div>
           <figure class="hero-media">
-            <img src="/images/hero-01.webp" srcset="/images/hero-01-720.webp 720w, /images/hero-01.webp 1346w" sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 1200px) 45vw, 540px" alt="Illusztráció: takarító szakemberek felszereléssel egy lakás előterében" width="1346" height="1169" fetchpriority="high" />
+            <HomePhoto name="home-hero-01" alt="Két védőruhás takarító dolgozik egy lakószobában" width={1440} smallWidth={720} sizes={splitPhotoSizes} priority />
             <figcaption>Illusztráció</figcaption>
           </figure>
         </div>
@@ -69,9 +79,9 @@ const equipment = [
           <p>Az induló árakról itt tájékozódhat. A pontos ajánlatot a helyszín és a szükséges munkálatok ismeretében adjuk meg.</p>
         </div>
         <div class="service-grid">
-          {services.map((service, index) => (
+          {services.map(service => (
             <article id={service.id} class="service">
-              <figure class="service-photo" style={`--position: ${(index % 3) * 50}% ${index < 3 ? 0 : 100}%`} role="img" aria-label={`Illusztráció: ${service.title}`}></figure>
+              <figure class="service-photo"><HomePhoto name={`home-offer-${offerPhotos[service.id][0]}`} alt={offerPhotos[service.id][1]} width={900} smallWidth={600} sizes="(max-width: 680px) calc(100vw - 40px), (max-width: 980px) 46vw, 410px" /></figure>
               <div class="service-copy">
                 <h3>{service.title}</h3>
                 <p>{service.summary}</p>
@@ -90,7 +100,7 @@ const equipment = [
 
       <section class="section soft">
         <div class="wrap split">
-          <figure class="scene room" role="img" aria-label="Illusztráció: természetes fényű, tiszta lakószoba"><figcaption>Lakókörnyezet · illusztráció</figcaption></figure>
+          <figure class="scene room"><HomePhoto name="home-room-01" alt="Napfényes nappali sarokkanapéval és fa dohányzóasztallal" width={1200} smallWidth={720} sizes={splitPhotoSizes} /><figcaption>Lakókörnyezet · illusztráció</figcaption></figure>
           <div>
             <h2>Nem kell egyedül megbirkóznia ezzel a feladattal.</h2>
             <p>Egy hozzátartozó elvesztése önmagában is nehéz élethelyzet. Az ingatlan megtisztítása, fertőtlenítése és a hátramaradt tárgyak rendezése további terhet jelenthet.</p>
@@ -121,7 +131,7 @@ const equipment = [
 
       <section class="section wrap split" id="rolunk">
         <div><h2>Felkészült csapat, emberi hozzáállás.</h2><p>A híváskor közvetlenül munkatársunkkal beszélhet. Az egyeztetéstől az átadásig együtt dolgozunk azon, hogy Ön pontosan tudja, mire számíthat.</p><p>Összeszokott csapattal és saját felszereléssel érkezünk. A feladatokat a helyszínhez és az Ön kéréseihez igazítjuk.</p></div>
-        <figure class="scene photo-slot"><img src="/illustrations/felszereles.svg" alt="Munkára előkészített felszerelés rajza" width="640" height="420" loading="lazy" /><figcaption>Felkészülés a munkára · illusztráció</figcaption></figure>
+        <figure class="scene photo-slot"><HomePhoto name="home-equip-01" alt="Padlótisztító gépek, ipari porszívók és légmozgatók előkészítve" width={1200} smallWidth={720} sizes={splitPhotoSizes} /><figcaption>Felszerelés · illusztráció</figcaption></figure>
       </section>
 
       <section class="section soft"><div class="wrap">

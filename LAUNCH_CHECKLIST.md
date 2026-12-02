@@ -2,7 +2,7 @@
 
 ## 1. Képanyag és jogi adatok
 
-- A tulajdonos feltölti a `kepek-halaleset` mappát ZIP-ben vagy képenként. A fejlesztő a képmanifest szerint párosítja, optimalizálja és ellenőrzi a képeket.
+- A tulajdonos átadja a [képmanifestben](IMAGE_MANIFEST.md) felsorolt hiányzó képeket. Az első kilenc főoldali kép már a webhelyen van.
 - A tulajdonos megadja a [hiányzó adatokat](MISSING_INFORMATION.md), és jóváhagyja az impresszumot, az adatkezelési és cookie-tájékoztatót, illetve a szükséges szolgáltatási feltételeket. A fejlesztő közzéteszi a jóváhagyott szövegeket és ellenőrzi az URL-eket.
 
 ## 2. Cloudflare és DNS

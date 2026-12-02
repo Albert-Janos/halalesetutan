@@ -85,3 +85,19 @@ Helyi statikus build, Chromium, alapértelmezett mobil szimuláció. Az LCP és 
 | /hagyatekkiurites/ | 96 | 100 | 100 | 69 | 2,86 s | 0,000 |
 | /rolunk/ | 99 | 100 | 100 | 69 | 2,26 s | 0,000 |
 | /kapcsolat/ | 100 | 98 | 100 | 69 | 0,76 s | 0,000 |
+
+## Ellenőrzés a képek beillesztése után
+
+Az Astro build, a TypeScript-ellenőrzés és mind a 12 teszt sikeres. A Chromium 56 oldal- és képernyőméret-kombinációban nem jelzett törött képet, konzolhibát vagy vízszintes túlcsordulást. A főoldal kilenc képénél ellenőriztem, hogy 390 px és 1× képpontsűrűség mellett a kisebb, 1440 px és 2× képpontsűrűség mellett a nagyobb WebP töltődik be. Frissült a 14 képernyőképet tartalmazó ZIP.
+
+Mobil Lighthouse laboreredmények a helyi statikus buildről. Az indexelési tiltás aktív. A 2,5 másodperces LCP-célt négy oldal érte el.
+
+| Oldal | Performance | Accessibility | Best Practices | SEO | LCP | CLS |
+|---|---:|---:|---:|---:|---:|---:|
+| / | 94 | 100 | 100 | 69 | 3,09 s | 0,000 |
+| /arak/ | 100 | 100 | 100 | 69 | 0,76 s | 0,000 |
+| /specialis-takaritas/ | 98 | 100 | 100 | 69 | 2,34 s | 0,000 |
+| /extrem-takaritas/ | 96 | 100 | 100 | 69 | 2,71 s | 0,000 |
+| /hagyatekkiurites/ | 96 | 100 | 100 | 69 | 2,86 s | 0,000 |
+| /rolunk/ | 99 | 100 | 100 | 69 | 2,19 s | 0,000 |
+| /kapcsolat/ | 100 | 98 | 100 | 69 | 0,76 s | 0,000 |

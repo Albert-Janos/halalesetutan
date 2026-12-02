@@ -96,7 +96,7 @@ details[open] > summary svg { transform: rotate(180deg); }
 .service { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: border-color 180ms ease, box-shadow 180ms ease; }
 .service:hover { border-color: #9db5c8; box-shadow: 0 5px 16px #102b4110; }
 .service:target, .service:has(summary:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-.service-photo { background: var(--pale) url('/images/service-preview.webp') var(--position, 100% 100%)/300% 200% no-repeat; aspect-ratio: 3/2; }
+.service-photo { background: var(--pale); aspect-ratio: 3/2; }
 .service-copy { display: flex; flex-direction: column; flex: 1; padding: clamp(18px, 2vw, 26px); }
 .service-copy > p { color: var(--muted); margin: 11px 0 20px; }
 .service-price { margin-top: auto; color: var(--primary); font: 800 clamp(28px, 3vw, 34px)/1.15 'Manrope Variable', sans-serif; letter-spacing: -.035em; }
@@ -110,7 +110,7 @@ details[open] > summary svg { transform: rotate(180deg); }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 6vw, 85px); align-items: center; }
 .split p { max-width: 59ch; }
 .scene { position: relative; border-radius: 14px; overflow: hidden; }
-.room { aspect-ratio: 3/2; background: var(--pale) url('/images/result-02.webp') center / cover no-repeat; }
+.room { aspect-ratio: 3/2; background: var(--pale); }
 .callout { background: var(--primary); color: white; padding-block: 34px; }
 .callout h2 { color: white; }
 .callout p { color: #e1edf6; margin-top: 10px; max-width: 66ch; }
@@ -268,3 +268,5 @@ footer :focus-visible, .callout :focus-visible { outline-color: #b6d2e5; }
 }
 
 .service-detail-link { position: relative; display: inline-block; margin-top: 9px; }
+
+.service-photo img, .room img { display: block; width: 100%; height: 100%; object-fit: cover; }

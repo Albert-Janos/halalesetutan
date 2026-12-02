@@ -1,0 +1,21 @@
+---
+const { name, alt, width, smallWidth, sizes, priority = false } = Astro.props as {
+  name: string
+  alt: string
+  width: number
+  smallWidth: number
+  sizes: string
+  priority?: boolean
+}
+const source = `/images/${name}-${width}.webp`
+---
+<img
+  src={source}
+  srcset={`/images/${name}-${smallWidth}.webp ${smallWidth}w, ${source} ${width}w`}
+  {sizes}
+  {alt}
+  {width}
+  height={width * 2 / 3}
+  loading={priority ? undefined : 'lazy'}
+  fetchpriority={priority ? 'high' : undefined}
+/>
