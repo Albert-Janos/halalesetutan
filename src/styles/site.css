@@ -254,3 +254,15 @@ footer :focus-visible, .callout :focus-visible { outline-color: #b6d2e5; }
   .price-steps li { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+.estimate-items > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--border); }
+.estimate-items dd { color: var(--primary); font-weight: 650; text-align: right; }
+.linked-quote { display: grid; gap: 16px; }
+.privacy-check label { display: flex; align-items: baseline; gap: 8px; }
+.privacy-check input { flex: none; accent-color: var(--primary); }
+.privacy-check .text-link { font-size: 14px; }
+.quote-feedback { padding: 12px; background: var(--surface); border-radius: 6px; overflow-wrap: anywhere; }
+[data-turnstile]:empty { display: none; }
+@media (max-width: 430px) {
+  .price-nav .button { width: 100%; }
+}

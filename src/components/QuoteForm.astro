@@ -1,0 +1,39 @@
+---
+import { urgencies } from '../pricing.config'
+import { site } from '../site'
+
+const { linked = false } = Astro.props as { linked?: boolean }
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY
+const privacyUrl = import.meta.env.PUBLIC_PRIVACY_URL
+const available = !!siteKey && /^https:\/\/[^\s]+$/i.test(privacyUrl ?? '')
+---
+<form method="post" action="/api/quote" class:list={[linked ? 'linked-quote' : 'panel quote-panel']} data-quote={linked ? 'linked' : 'standalone'} data-sitekey={available ? siteKey : undefined}>
+  {!linked && <h3>Írja meg, miben segíthetünk</h3>}
+  <p class="form-note">{available ? 'A felmérés és az ajánlat ingyenes. Munkatársunk telefonon egyeztet Önnel.' : 'Az online ajánlatkérés jelenleg nem elérhető. Telefonon éjjel-nappal segítünk.'}</p>
+  <div class="fields">
+    <label>Név<input name="name" autocomplete="name" maxlength="100" required /></label>
+    <label>Telefonszám<input name="phone" type="tel" autocomplete="tel" maxlength="40" required /></label>
+  </div>
+  <div class="fields">
+    <label>E-mail (opcionális)<input name="email" type="email" autocomplete="email" maxlength="254" /></label>
+    <label>Település<input name="town" autocomplete="address-level2" maxlength="100" required /></label>
+  </div>
+  {!linked && <label>Munkavégzési igény<select name="urgency"><option value="">Nincs megadva</option>{Object.entries(urgencies).map(([id, label]) => <option value={id}>{label}</option>)}</select></label>}
+  <label>Rövid üzenet (opcionális)<textarea name="note" rows="3" maxlength="800"></textarea></label>
+  <div hidden><label>Weboldal<input name="website" autocomplete="off" tabindex="-1" /></label></div>
+  {available && <div class="privacy-check">
+    <label><input name="privacy" type="checkbox" required /> Megismertem az adatkezelési tájékoztatót.</label>
+    <a class="text-link" href={privacyUrl} target="_blank" rel="noopener noreferrer">Adatkezelési tájékoztató (új lapon)</a>
+  </div>}
+  <div data-turnstile></div>
+  <button type="submit" class="button" disabled>Ajánlatkérés küldése</button>
+  <div class="quote-feedback" hidden>
+    <p role="status" aria-live="polite"></p>
+    <a class="text-link" href={site.tel}>Telefonos segítség · {site.phone}</a>
+  </div>
+</form>
+
+<script>
+  import { wireQuoteForm } from '../client/quote-form'
+  document.querySelectorAll<HTMLFormElement>('form[data-quote="standalone"]').forEach(form => wireQuoteForm(form))
+</script>

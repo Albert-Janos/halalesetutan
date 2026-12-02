@@ -1,12 +1,10 @@
 ---
 import { ArrowLeft, ArrowRight } from '@lucide/astro'
-import { services, money } from '../site'
+import { services } from '../site'
+import { pricing, conditions, urgencies } from '../pricing.config'
+import QuoteForm from './QuoteForm.astro'
 
-const stepLabels = ['Szolgáltatás', 'Részletek', 'Induló ár']
-const areas = ['Nem tudom', '20 m²-ig', '20–40 m²', '40–60 m²', '60–100 m²', '100 m² felett']
-const zones = ['Nem tudom pontosan', 'Budapest', 'Budapesttől 30 km-en belül', '30–60 km', '60–100 km']
-const times = ['Minél hamarabb', 'A mai napon', '1–2 napon belül', 'Előre egyeztetett időpontban']
-const extras = ['Szagtalanítás', 'Hagyatékkiürítés', 'Bútorok és ingóságok eltávolítása']
+const stepLabels = ['Munka', 'Becsült ár', 'Ajánlatkérés']
 ---
 
 <div class="panel price-preview" id="price-preview">
@@ -14,88 +12,141 @@ const extras = ['Szagtalanítás', 'Hagyatékkiürítés', 'Bútorok és ingós�
     {stepLabels.map((label, index) => <li><span>{index + 1}</span>{label}</li>)}
   </ol>
   <div class="price-stage" data-stage>
-    <h3 tabindex="-1">Miben kér segítséget?</h3>
-    <fieldset>
-      <legend class="sr-only">Szolgáltatás</legend>
-      <div class="price-choices">
-        {services.map(service => (
-          <label>
-            <input type="radio" name="price-service" value={money(service.price)} />
-            <span>{service.title}</span>
-          </label>
-        ))}
-        <label><input type="radio" name="price-service" value="Egyedi ajánlat" /><span>Nem tudom pontosan megítélni</span></label>
-      </div>
-    </fieldset>
-    <div class="price-nav"><button type="button" class="button" data-next disabled>Tovább <ArrowRight size={17} /></button></div>
-  </div>
-  <div class="price-stage" data-stage>
-    <h3 tabindex="-1">Hol és mikor van szüksége segítségre?</h3>
-    <div class="fields">
-      <label>Érintett terület<select>{areas.map(area => <option>{area}</option>)}</select></label>
-      <label>Kiszállási zóna<select>{zones.map(zone => <option>{zone}</option>)}</select></label>
+    <div class="price-stage" data-input-panel>
+      <h3 tabindex="-1">Miben kér segítséget?</h3>
+      <fieldset>
+        <legend class="sr-only">Szolgáltatás</legend>
+        <div class="price-choices">
+          {services.map(service => (
+            <label>
+              <input type="radio" name="price-service" value={service.id} />
+              <span>{service.title}</span>
+            </label>
+          ))}
+          <label><input type="radio" name="price-service" value="unknown" /><span>Nem tudom pontosan megítélni</span></label>
+        </div>
+      </fieldset>
+      <div class="price-nav"><button type="button" class="button" data-details disabled>Tovább <ArrowRight size={17} /></button></div>
     </div>
-    <fieldset>
-      <legend>Kiegészítő szolgáltatások</legend>
-      <div class="price-choices">
-        {extras.map(extra => <label><input type="checkbox" /><span>{extra}</span></label>)}
+    <div class="price-stage" data-input-panel hidden>
+      <h3 tabindex="-1">A munka részletei</h3>
+      <div class="fields">
+        <label>Érintett terület<select name="area">{Object.entries(pricing.areas).map(([id, area]) => <option value={id}>{area.label}</option>)}</select></label>
+        <label>Kiszállási zóna<select name="zone">{Object.entries(pricing.zones).map(([id, zone]) => <option value={id}>{zone.label}</option>)}</select></label>
       </div>
-    </fieldset>
-    <label>Munkavégzési igény<select>{times.map(time => <option>{time}</option>)}</select></label>
-    <div class="price-nav">
-      <button type="button" class="button outline" data-back><ArrowLeft size={17} /> Vissza</button>
-      <button type="button" class="button" data-next>Induló ár <ArrowRight size={17} /></button>
+      <label>Szennyezettség<select name="condition">{Object.entries(conditions).map(([id, label]) => <option value={id}>{label}</option>)}</select></label>
+      <fieldset>
+        <legend>Kiegészítő szolgáltatások</legend>
+        <div class="price-choices">
+          {Object.entries(pricing.extras).map(([id, extra]) => <label><input type="checkbox" name="extra" value={id} /><span>{extra.label}</span></label>)}
+        </div>
+      </fieldset>
+      <label>Munkavégzési igény<select name="timing">{Object.entries(urgencies).map(([id, label]) => <option value={id}>{label}</option>)}</select></label>
+      <p class="caption">A munkavégzési igény megadása nem foglal időpontot.</p>
+      <div class="price-nav">
+        <button type="button" class="button outline" data-service><ArrowLeft size={17} /> Vissza</button>
+        <button type="button" class="button" data-estimate>Becsült ár megtekintése <ArrowRight size={17} /></button>
+      </div>
     </div>
   </div>
-  <div class="price-stage" data-stage>
-    <h3 tabindex="-1">Az Ön választása</h3>
+  <div class="price-stage" data-stage hidden>
+    <h3 tabindex="-1">Előzetes árbecslés</h3>
     <div class="price-result">
-      <p id="estimate-service">Szolgáltatás</p>
-      <output id="estimate" aria-live="polite">Válasszon szolgáltatást az induló árhoz.</output>
+      <p id="estimate-service"></p>
+      <output id="estimate" aria-live="polite"></output>
     </div>
-    <p class="caption">Az összeg a kiválasztott szolgáltatás induló ára. A megadott részletek alapján telefonon egyeztethet a pontos ajánlatról és az időpontról.</p>
+    <p class="caption" id="estimate-note"></p>
+    <dl class="estimate-items"></dl>
     <div class="price-nav">
-      <button type="button" class="button outline" data-back><ArrowLeft size={17} /> Vissza</button>
-      <a class="text-link" href="#kapcsolat">Ajánlatkérés <ArrowRight size={17} /></a>
+      <button type="button" class="button outline" data-edit><ArrowLeft size={17} /> Módosítás</button>
+      <button type="button" class="button" data-quote-next>Árajánlatot és visszahívást kérek <ArrowRight size={17} /></button>
     </div>
   </div>
+  <div class="price-stage" data-stage hidden>
+    <h3 tabindex="-1">Ajánlatkérés a kalkuláció alapján</h3>
+    <p class="caption">A kalkuláció adatait a beküldéskor csatoljuk az ajánlatkéréshez.</p>
+    <QuoteForm linked />
+    <div class="price-nav"><button type="button" class="button outline" data-result><ArrowLeft size={17} /> Vissza a becsléshez</button></div>
+  </div>
+  <noscript><p>Az árbecsléshez JavaScript szükséges. Az induló árak a szolgáltatásoknál olvashatók.</p></noscript>
 </div>
 
 <script>
+  import { estimatePrice, estimateSummary, formatFt, individualMessage, parseEstimate } from '../estimate'
+  import { services } from '../site'
+  import { wireQuoteForm } from '../client/quote-form'
+  import type { EstimateInput } from '../pricing.config'
+
   const preview = document.querySelector('#price-preview')
   if (preview) {
     const stages = [...preview.querySelectorAll<HTMLElement>('[data-stage]')]
+    const panels = [...preview.querySelectorAll<HTMLElement>('[data-input-panel]')]
     const indicators = [...preview.querySelectorAll('.price-steps li')]
-    const estimate = preview.querySelector<HTMLOutputElement>('#estimate')
-    const title = preview.querySelector('#estimate-service')
-    const firstNext = stages[0].querySelector<HTMLButtonElement>('[data-next]')
-    let active = 0
+    const estimate = preview.querySelector<HTMLOutputElement>('#estimate')!
+    const title = preview.querySelector('#estimate-service')!
+    const note = preview.querySelector('#estimate-note')!
+    const items = preview.querySelector('.estimate-items')!
+    const firstNext = preview.querySelector<HTMLButtonElement>('[data-details]')!
+    let input: EstimateInput | null = null
 
-    const show = (step: number, focus = false) => {
-      active = step
+    function show(step: number, panel = 0, focus = true) {
+      panels.forEach((element, index) => { element.hidden = index !== panel })
       stages.forEach((stage, index) => {
         stage.hidden = index !== step
         if (index === step) indicators[index].setAttribute('aria-current', 'step')
         else indicators[index].removeAttribute('aria-current')
       })
-      if (focus) stages[step].querySelector('h3')?.focus()
+      if (focus) (step === 0 ? panels[panel] : stages[step]).querySelector('h3')?.focus()
     }
 
-    const updateEstimate = () => {
-      const selected = preview.querySelector<HTMLInputElement>('[name="price-service"]:checked')
-      if (firstNext) firstNext.disabled = !selected
-      if (!selected || !estimate || !title) return
-      title.textContent = selected.value === 'Egyedi ajánlat'
-        ? 'Pontosítás felmérés után'
-        : selected.labels?.[0]?.textContent?.trim() || 'Induló ár'
-      estimate.value = selected.value
+    const read = (name: string) => preview.querySelector<HTMLSelectElement>(`select[name="${name}"]`)?.value
+    const selectedService = () => preview.querySelector<HTMLInputElement>('[name="price-service"]:checked')?.value
+    function renderResult(selection: EstimateInput) {
+      const result = estimatePrice(selection)
+      title.textContent = services.find(service => service.id === selection.service)?.title ?? 'Nem meghatározott szolgáltatás'
+      estimate.value = estimateSummary(result)
+      note.textContent = result.minimum === null ? individualMessage : 'Tájékoztató becslés. A pontos ajánlatot felmérés után adjuk meg.'
+      const fee = (value: number | null) => value === null ? 'Egyedi egyeztetés' : formatFt(value)
+      const rows = [
+        ['Becsült munkadíj', fee(result.labor)],
+        ['Kiszállási díj', fee(result.travel)],
+        ...(result.extras.length ? result.extras.map(extra => [
+          extra.label, extra.included ? 'Az alapcsomag része' : extra.fee === null ? 'Egyedi egyeztetés' : formatFt(extra.fee) + '-tól',
+        ]) : [['Kiegészítő szolgáltatások', 'Nincs kiválasztva']]),
+        ['Éjszakai felár', formatFt(result.surcharges.night)],
+        ['Hétvégi felár', formatFt(result.surcharges.weekend)],
+        ['Ünnepnapi felár', formatFt(result.surcharges.holiday)],
+      ]
+      items.replaceChildren(...rows.map(([label, amount]) => {
+        const row = document.createElement('div')
+        const term = document.createElement('dt')
+        const definition = document.createElement('dd')
+        term.textContent = label
+        definition.textContent = amount
+        row.append(term, definition)
+        return row
+      }))
     }
 
-    preview.querySelectorAll('[name="price-service"]').forEach(option => option.addEventListener('change', updateEstimate))
-    preview.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => show(active + 1, true)))
-    preview.querySelectorAll('[data-back]').forEach(button => button.addEventListener('click', () => show(active - 1, true)))
-    updateEstimate()
-    show(0)
+    preview.querySelectorAll('[name="price-service"]').forEach(option => option.addEventListener('change', () => { firstNext.disabled = !selectedService() }))
+    firstNext.disabled = !selectedService()
+    firstNext.addEventListener('click', () => show(0, 1))
+    preview.querySelector('[data-service]')?.addEventListener('click', () => show(0))
+    preview.querySelector('[data-estimate]')?.addEventListener('click', () => {
+      input = parseEstimate({
+        service: selectedService(), area: read('area'), zone: read('zone'), condition: read('condition'), urgency: read('timing'),
+        extras: [...preview.querySelectorAll<HTMLInputElement>('[name="extra"]:checked')].map(extra => extra.value),
+      })
+      if (!input) return
+      renderResult(input)
+      show(1)
+    })
+    preview.querySelector('[data-edit]')?.addEventListener('click', () => show(0, 1))
+    preview.querySelector('[data-quote-next]')?.addEventListener('click', () => show(2))
+    preview.querySelector('[data-result]')?.addEventListener('click', () => show(1))
+    const form = preview.querySelector<HTMLFormElement>('form[data-quote="linked"]')
+    if (form) wireQuoteForm(form, () => input)
+    show(0, 0, false)
     preview.classList.add('is-interactive')
   }
 </script>

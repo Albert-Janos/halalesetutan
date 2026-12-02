@@ -5,6 +5,7 @@ import '../styles/site.css'
 import { ArrowDown, Check, ChevronDown, Clock3, MapPin, Menu, Phone, ShieldCheck, Truck, UsersRound, Moon, Sparkles, Wind, Droplets, Wrench, Mail } from '@lucide/astro'
 import { site, services, money, steps, faqs } from '../site'
 import PricePreview from '../components/PricePreview.astro'
+import QuoteForm from '../components/QuoteForm.astro'
 
 const nav = [['Főoldal', 'fooldal'], ['Árak', 'arak'], ['Rólunk', 'rolunk'], ['Tudnivalók', 'tudnivalok'], ['Kapcsolat', 'kapcsolat']]
 const trust = [
@@ -166,14 +167,7 @@ const equipment = [
 
       <section class="section contact-section" id="kapcsolat"><div class="wrap split contact-grid">
         <div><h2>Diszkrét ajánlatkérés</h2><p>Elég röviden elmondania, milyen segítségre van szüksége. A felmérés és az ajánlat ingyenes.</p><a class="contact-link contact-phone" href={site.tel}><Phone size={23} />{site.phone}</a><a class="contact-link" href={`mailto:${site.email}`}><Mail size={19} />{site.email}</a></div>
-        <form class="panel quote-panel" id="quote-form">
-          <h3>Írja meg, miben segíthetünk</h3>
-          <p class="form-note">Űrlapelőnézet. Kérjük, itt ne adjon meg valódi személyes adatot. Az űrlap nem továbbít adatokat.</p>
-          <div class="fields"><label>Név<input autocomplete="off" required /></label><label>Telefonszám<input type="tel" autocomplete="off" required /></label></div>
-          <div class="fields"><label>E-mail (opcionális)<input type="email" autocomplete="off" /></label><label>Település<input autocomplete="off" required /></label></div>
-          <label>Rövid üzenet<textarea rows="3" maxlength="800"></textarea></label>
-          <button type="submit" class="button" disabled>Ajánlatkérés küldése</button>
-        </form>
+        <QuoteForm />
       </div></section>
 
       <section class="callout closing"><div class="wrap callout-inner"><h2>Ha beszélni szeretne velünk, hívjon bátran.</h2><a class="button white" href={site.tel}><Phone size={18} />{site.phone}</a></div></section>
@@ -220,5 +214,4 @@ const equipment = [
   document.addEventListener('click', event => {
     if (event.target instanceof Node && !event.target.parentElement?.closest('.header')) closeMenu()
   })
-  document.querySelector('#quote-form')?.addEventListener('submit', event => event.preventDefault())
 </script>
