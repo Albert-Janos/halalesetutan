@@ -1,0 +1,101 @@
+---
+import { ArrowLeft, ArrowRight } from '@lucide/astro'
+import { services, money } from '../site'
+
+const stepLabels = ['Szolgáltatás', 'Részletek', 'Induló ár']
+const areas = ['Nem tudom', '20 m²-ig', '20–40 m²', '40–60 m²', '60–100 m²', '100 m² felett']
+const zones = ['Nem tudom pontosan', 'Budapest', 'Budapesttől 30 km-en belül', '30–60 km', '60–100 km']
+const times = ['Minél hamarabb', 'A mai napon', '1–2 napon belül', 'Előre egyeztetett időpontban']
+const extras = ['Szagtalanítás', 'Hagyatékkiürítés', 'Bútorok és ingóságok eltávolítása']
+---
+
+<div class="panel price-preview" id="price-preview">
+  <ol class="price-steps" aria-label="Az árkalkulátor lépései">
+    {stepLabels.map((label, index) => <li><span>{index + 1}</span>{label}</li>)}
+  </ol>
+  <div class="price-stage" data-stage>
+    <h3 tabindex="-1">Miben kér segítséget?</h3>
+    <fieldset>
+      <legend class="sr-only">Szolgáltatás</legend>
+      <div class="price-choices">
+        {services.map(service => (
+          <label>
+            <input type="radio" name="price-service" value={money(service.price)} />
+            <span>{service.title}</span>
+          </label>
+        ))}
+        <label><input type="radio" name="price-service" value="Egyedi ajánlat" /><span>Nem tudom pontosan megítélni</span></label>
+      </div>
+    </fieldset>
+    <div class="price-nav"><button type="button" class="button" data-next disabled>Tovább <ArrowRight size={17} /></button></div>
+  </div>
+  <div class="price-stage" data-stage>
+    <h3 tabindex="-1">Hol és mikor van szüksége segítségre?</h3>
+    <div class="fields">
+      <label>Érintett terület<select>{areas.map(area => <option>{area}</option>)}</select></label>
+      <label>Kiszállási zóna<select>{zones.map(zone => <option>{zone}</option>)}</select></label>
+    </div>
+    <fieldset>
+      <legend>Kiegészítő szolgáltatások</legend>
+      <div class="price-choices">
+        {extras.map(extra => <label><input type="checkbox" /><span>{extra}</span></label>)}
+      </div>
+    </fieldset>
+    <label>Munkavégzési igény<select>{times.map(time => <option>{time}</option>)}</select></label>
+    <div class="price-nav">
+      <button type="button" class="button outline" data-back><ArrowLeft size={17} /> Vissza</button>
+      <button type="button" class="button" data-next>Induló ár <ArrowRight size={17} /></button>
+    </div>
+  </div>
+  <div class="price-stage" data-stage>
+    <h3 tabindex="-1">Az Ön választása</h3>
+    <div class="price-result">
+      <p id="estimate-service">Szolgáltatás</p>
+      <output id="estimate" aria-live="polite">Válasszon szolgáltatást az induló árhoz.</output>
+    </div>
+    <p class="caption">Az összeg a kiválasztott szolgáltatás induló ára. A megadott részletek alapján telefonon egyeztethet a pontos ajánlatról és az időpontról.</p>
+    <div class="price-nav">
+      <button type="button" class="button outline" data-back><ArrowLeft size={17} /> Vissza</button>
+      <a class="text-link" href="#kapcsolat">Ajánlatkérés <ArrowRight size={17} /></a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const preview = document.querySelector('#price-preview')
+  if (preview) {
+    const stages = [...preview.querySelectorAll<HTMLElement>('[data-stage]')]
+    const indicators = [...preview.querySelectorAll('.price-steps li')]
+    const estimate = preview.querySelector<HTMLOutputElement>('#estimate')
+    const title = preview.querySelector('#estimate-service')
+    const firstNext = stages[0].querySelector<HTMLButtonElement>('[data-next]')
+    let active = 0
+
+    const show = (step: number, focus = false) => {
+      active = step
+      stages.forEach((stage, index) => {
+        stage.hidden = index !== step
+        if (index === step) indicators[index].setAttribute('aria-current', 'step')
+        else indicators[index].removeAttribute('aria-current')
+      })
+      if (focus) stages[step].querySelector('h3')?.focus()
+    }
+
+    const updateEstimate = () => {
+      const selected = preview.querySelector<HTMLInputElement>('[name="price-service"]:checked')
+      if (firstNext) firstNext.disabled = !selected
+      if (!selected || !estimate || !title) return
+      title.textContent = selected.value === 'Egyedi ajánlat'
+        ? 'Pontosítás felmérés után'
+        : selected.labels?.[0]?.textContent?.trim() || 'Induló ár'
+      estimate.value = selected.value
+    }
+
+    preview.querySelectorAll('[name="price-service"]').forEach(option => option.addEventListener('change', updateEstimate))
+    preview.querySelectorAll('[data-next]').forEach(button => button.addEventListener('click', () => show(active + 1, true)))
+    preview.querySelectorAll('[data-back]').forEach(button => button.addEventListener('click', () => show(active - 1, true)))
+    updateEstimate()
+    show(0)
+    preview.classList.add('is-interactive')
+  }
+</script>
