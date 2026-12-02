@@ -1,6 +1,6 @@
 import { estimatePrice, estimateSummary, formatFt } from '../estimate.ts'
 import { pricing, conditions, urgencies } from '../pricing.config.ts'
-import { services, site } from '../site.ts'
+import { quoteInterests, services, site } from '../site.ts'
 import type { Quote } from './quote.ts'
 
 const escape = (value: string) => value.replace(/[&<>"']/g, char =>
@@ -42,7 +42,7 @@ export function quoteEmails(quote: Quote, id: string, received: Date, privacyVer
       { label: 'Település', value: quote.town },
       { label: 'Munkavégzési igény', value: quote.urgency ? urgencies[quote.urgency] : 'Nincs megadva' },
       ...details,
-      ...(!input && quote.interestService ? [{ label: 'Szolgáltatás', value: services.find(service => service.id === quote.interestService)!.title }] : []),
+      ...(!input && quote.interestService ? [{ label: 'Szolgáltatás', value: quoteInterests.find(service => service.id === quote.interestService)!.title }] : []),
       { label: 'Előzetes becslés', value: summary },
       { label: 'Megjegyzés', value: quote.note || 'Nincs' },
       { label: 'Forrásoldal', value: quote.sourcePath },

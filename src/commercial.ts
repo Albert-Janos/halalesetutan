@@ -2,7 +2,7 @@ import { servicePaths } from './routes.ts'
 import type { LandingService } from './routes.ts'
 
 type Pair = readonly [string, string]
-type CommercialService = 'specialis' | 'fertotlenites' | 'hagyatek'
+type CommercialService = 'specialis' | 'hagyatek'
 
 type Block = 'scope' | 'process' | 'price' | 'faq'
 type Landing = {
@@ -37,20 +37,6 @@ export const landings: Record<CommercialService, Landing> = {
     faq: [['Kell előzetesen képeket küldenem?', 'A telefonos egyeztetéshez elég röviden leírni a helyzetet. Az oldalon nincs nyilvános képfeltöltés.'], ['A szagtalanítás a takarítás része?', 'A szagforrás felmérése után egyeztetjük, szükséges-e külön szagtalanítás, és hogyan illeszkedik a munkasorrendbe.'], ['Mikor használható újra a helyiség?', 'Ez a helyszíntől és az alkalmazott eljárástól függ. Az átadáskor egyeztetjük.']],
     image: 'special', imageAlt: 'Előkészített szakmai felszerelés és védőruha, illusztráció', hero: 'wide',
     order: ['process', 'scope', 'price', 'faq'], related: ['fertotlenites', 'hagyatek'],
-  },
-  fertotlenites: {
-    title: 'Fertőtlenítés és szagtalanítás lakásban',
-    h1: 'Fertőtlenítés és szagtalanítás',
-    description: 'Célzott felületfertőtlenítés és tartós szagok kezelése. Ismerje meg a két szolgáltatás menetét és induló árát.',
-    lead: 'Felületfertőtlenítésnél a kezelendő felületeket vizsgáljuk. Tartós szagnál a forrás felmérésével kezdünk. A szükséges kezelést mindkét esetben a helyszínhez igazítjuk.',
-    scopeTitle: 'A felület anyaga és használata számít',
-    scope: [['Érintési pontok és munkafelületek', 'A felmérésen áttekintjük a gyakran megérintett és a szennyeződés által érintett felületeket.'], ['Tisztítás és kezelés', 'Az eljárást a szennyeződéshez és a felület anyagához választjuk ki.']],
-    processTitle: 'A felméréstől a fertőtlenítésig',
-    process: [['A feladat kijelölése', 'Egyeztetjük a helyiségek használatát és a kezelendő felületeket.'], ['Kivitelezés', 'A szükséges tisztítást és fertőtlenítést egyeztetett sorrendben végezzük.'], ['Használat', 'Átadáskor jelezzük, mikor és hogyan vehető újra használatba a kezelt terület.']],
-    price: 'Az ár a munkával érintett területtől és a kezelendő felületektől függ. Ismert területnél és kiszállási zónánál a kalkulátor előzetes ársávot mutat.',
-    faq: [['Egyetlen helyiség fertőtlenítése is kérhető?', 'A felmérésen az érintett helyiségek alapján egyeztetjük a munka terjedelmét.'], ['Az ózonos szagtalanítás felületfertőtlenítésnek számít?', 'A szagtalanítás és a felületfertőtlenítés külön célú eljárás. Felmérés után javasoljuk a helyzethez illő kezelést.'], ['Anyagfüggő a kezelés?', 'Igen, számít például, hogy zárt, mosható vagy porózus felületről van szó.']],
-    image: 'disinf', imageAlt: 'Felület tisztítása kék kendővel, illusztráció', hero: 'reverse',
-    order: ['scope', 'price', 'process', 'faq'], related: ['fertotlenites', 'hagyatek'],
   },
   hagyatek: {
     title: 'Hagyatékkiürítés és ingóságok elszállítása',

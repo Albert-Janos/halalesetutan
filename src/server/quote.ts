@@ -1,6 +1,8 @@
+import { quoteInterests } from '../site.ts'
+import type { QuoteInterest } from '../site.ts'
 import { pagePath } from '../routes.ts'
 import { hasKey, parseEstimate } from '../estimate.ts'
-import { pricing, urgencies } from '../pricing.config.ts'
+import { urgencies } from '../pricing.config.ts'
 import type { EstimateInput, Urgency } from '../pricing.config.ts'
 
 export const turnstileAction = 'quote'
@@ -15,7 +17,7 @@ export type Quote = {
   token: string
   sourcePath: string
   landingPath: string
-  interestService: keyof typeof pricing.services | null
+  interestService: QuoteInterest | null
 }
 
 export function normalizePhone(value: string) {
@@ -44,8 +46,8 @@ export function parseQuote(value: Record<string, unknown>): Quote | null {
   const urgency = estimate?.urgency ?? value.urgency
   const landingPath = pagePath(value.landingPath ?? '/')
   const sourcePath = pagePath(value.sourcePath ?? landingPath)
-  const interest = value.interestService ?? null
-  if ((interest !== null && !hasKey(pricing.services, interest)) || !sourcePath || !landingPath || !name || !town || !phone || email === null || note === null || !token || value.privacy !== true
+  const interest = quoteInterests.find(service => service.id === value.interestService)?.id ?? null
+  if ((value.interestService != null && !interest) || !sourcePath || !landingPath || !name || !town || !phone || email === null || note === null || !token || value.privacy !== true
     || (email && !/^[^\s@<>(),;:"\\]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/i.test(email))
     || (value.estimate !== null && !estimate) || (urgency !== null && !hasKey(urgencies, urgency))) return null
   return { name, town, phone, email, note, token, estimate, urgency, sourcePath, landingPath, interestService: estimate ? null : interest }

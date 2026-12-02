@@ -6,11 +6,12 @@ import '../styles/commercial.css'
 import SiteHeader from '../components/SiteHeader.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import { journeyLink } from '../routes'
+import type { QuoteInterest } from '../site'
 import type { LandingService } from '../routes'
 
-const { title, description, service } = Astro.props as { title: string; description: string; service?: LandingService }
+const { title, description, service, quoteService = service } = Astro.props as { title: string; description: string; service?: LandingService; quoteService?: QuoteInterest }
 const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/'
-const quoteHref = here === '/kapcsolat/' ? '#urlap' : journeyLink('/kapcsolat/', here, service)
+const quoteHref = here === '/kapcsolat/' ? '#urlap' : journeyLink('/kapcsolat/', here, quoteService)
 ---
 <!doctype html>
 <html lang="hu">

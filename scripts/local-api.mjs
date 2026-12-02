@@ -2,6 +2,7 @@ import { Readable } from 'node:stream'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { estimateEndpoint, quoteEndpoint } from '../src/server/api.ts'
+import { extremePath, retiredTreatmentPath } from '../src/routes.ts'
 import { d1Store } from '../src/server/store.ts'
 
 export function localApi() {
@@ -20,6 +21,11 @@ export function localApi() {
     })
     server.httpServer?.once('close', () => sqlite.close())
     server.middlewares.use(async (req, res, next) => {
+      const [path, query] = (req.url ?? '').split(/\?(.*)/s, 2)
+      if ((req.method === 'GET' || req.method === 'HEAD') && (path === retiredTreatmentPath || path + '/' === retiredTreatmentPath)) {
+        res.writeHead(301, { Location: extremePath + (query ? '?' + query : '') })
+        return res.end()
+      }
       if (req.url !== '/api/estimate' && req.url !== '/api/quote') return next()
       try {
         const method = req.method ?? 'GET'

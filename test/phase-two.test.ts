@@ -228,3 +228,13 @@ test('commercial source and submission path are distinct and allowlisted', async
   assert.match(f.mail[0].payload.text, /Szolgáltatás: Hagyatékkiürítés/)
   assert.equal((await f.submit({ ...quote, estimate: null, interestService: 'hagyatek', sourcePath: '/arak/', landingPath: '/kapcsolat/' })).status, 409)
 })
+
+test('extreme cleaning has quote attribution without a numeric calculator option', async t => {
+  const f = fixture()
+  t.after(() => f.db.close())
+  assert.equal(parseEstimate({ ...simple, service: 'extrem' }), null)
+  const response = await f.submit({ ...quote, estimate: null, interestService: 'extrem', sourcePath: '/extrem-takaritas/', landingPath: '/kapcsolat/' })
+  assert.equal(response.status, 201)
+  assert.match(f.mail[0].payload.text, /Szolgáltatás: Extrém takarítás/)
+  assert.match(f.mail[0].payload.text, /Forrásoldal: \/extrem-takaritas\//)
+})

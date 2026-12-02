@@ -1,7 +1,7 @@
 ---
 import { Phone } from '@lucide/astro'
 import { site, services } from '../site'
-import { servicePaths } from '../routes'
+import { extremePath, servicePaths } from '../routes'
 
 const { quoteHref = '/kapcsolat/#urlap', carryJourney = false } = Astro.props
 const nav = [['Árak', '/arak/'], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tudnivalok'], ['Kapcsolat', '/kapcsolat/']]
@@ -9,7 +9,7 @@ const nav = [['Árak', '/arak/'], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tu
     <footer><div class="wrap">
       <div class="footer-grid">
         <div><a class="brand" href="/"><img src="/logos/pajzs.svg" width="43" height="43" alt="" /><span>HALÁLESET<span>UTÁN</span></span></a><p>Diszkrét segítség a nehéz pillanatokban.</p></div>
-        <div><h3>Szolgáltatások</h3>{services.map(service => <a href={servicePaths[service.id]}>{service.title}</a>)}</div>
+        <div><h3>Szolgáltatások</h3><a href={extremePath}>Extrém takarítás</a>{services.map(service => <a href={servicePaths[service.id]}>{service.title}</a>)}</div>
         <div><h3>Információ</h3>{nav.map(([label, href]) => <a href={href}>{label}</a>)}<details><summary>Jogi tudnivalók</summary><p>Az adatkezelési és szolgáltatói tájékoztatók az élesítés előtt kerülnek fel.</p></details></div>
         <div><h3>Elérhetőség</h3><a href={site.tel}>{site.phone}</a><a href={`mailto:${site.email}`}>{site.email}</a><p>{site.area}</p></div>
       </div>

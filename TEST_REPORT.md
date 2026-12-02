@@ -46,3 +46,11 @@ A külső szolgáltatói válaszokat a tesztek injektálják, valódi e-mail nem
 | Regresszió | 11 automatizált teszt, Astro build és TypeScript-ellenőrzés |
 
 A fejlesztői végpont hiányzó szolgáltatói konfigurációnál 503 választ ad. A teszt nem küld e-mailt.
+
+## Szolgáltatási oldal cseréje
+
+- A statikus build hét érdemi oldalt tartalmaz. Az Astro fejlesztői szerver és a helyi Cloudflare Pages futtató is 301-es átirányítást ad a régi címről.
+- Mind a hét oldalt ellenőriztem Chromiumban 320, 390, 768 és 1440 px-en. Az új oldal desktop- és mobilfelvétele átnézve, az Axe A/AA vizsgálat nulla sértést jelzett.
+- 35 belső útvonal és szakaszhivatkozás, a főoldali kártyák két célhivatkozása, valamint a mobilmenü ellenőrizve.
+- A hat meglévő kalkulátoropció előtöltése és kapcsolt ajánlatkérője működik. Az extrém takarítási ajánlatkérés szolgáltatásneve és forrásútvonala a szerver tesztjében szerepel.
+- A 12 automatizált teszt, a statikus build és a TypeScript-ellenőrzés átment. A teszt nem küld e-mailt.

@@ -8,6 +8,7 @@ import PricePreview from '../components/PricePreview.astro'
 import QuoteForm from '../components/QuoteForm.astro'
 
 import SiteHeader from '../components/SiteHeader.astro'
+import { servicePaths } from '../routes'
 import SiteFooter from '../components/SiteFooter.astro'
 const trust = [
   { icon: Clock3, label: '0–24 órás munkavégzés' },
@@ -80,6 +81,7 @@ const equipment = [
                 <details>
                   <summary aria-label={`Részletek: ${service.title}`}><span>Részletek</span><ChevronDown size={19} /></summary>
                   <p>{service.detail}</p>
+                  {(service.id === 'fertotlenites' || service.id === 'szagtalanitas') && <a class="text-link service-detail-link" href={servicePaths[service.id]}>A szolgáltatás részletei</a>}
                 </details>
               </div>
             </article>

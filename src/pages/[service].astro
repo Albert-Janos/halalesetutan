@@ -14,7 +14,6 @@ const { page } = Astro.props
 const { id, title, description, href } = page
 const options = {
   specialis: ['halaleset', 'specialis'],
-  fertotlenites: ['fertotlenites', 'szagtalanitas'],
   hagyatek: ['hagyatek', 'teljes-koru'],
 } as const
 const quoteHref = journeyLink('/kapcsolat/', href, id)
@@ -33,10 +32,6 @@ const quoteHref = journeyLink('/kapcsolat/', href, id)
     </div>
   </section>
 
-  {id === 'fertotlenites' && <section class="section wrap split treatment-pair">
-    <CommercialPhoto image="ozone" alt="Szagtalanító készülék előkészítve, illusztráció" />
-    <div><h2>Tartós szagnál a forrást keressük</h2><p>Megnézzük, hogy tárgyból, burkolatból vagy más érintett felületből ered-e a szag. Önálló szagtalanításnál ez a felmérés ad alapot az ajánlathoz. Ózongenerátort indokolt esetben használunk.</p><a class="text-link" href="#szagtalanitas">Szagtalanítás induló ára <ArrowRight size={17} /></a></div>
-  </section>}
   {page.order.map(block => {
     if (block === 'scope') return (
       <section class="section wrap landing-scope">
@@ -54,7 +49,7 @@ const quoteHref = journeyLink('/kapcsolat/', href, id)
       <section class="section landing-price"><div class="wrap split">
         <div><h2>Mitől függ az ár?</h2><p>{page.price}</p></div>
         <ul class="landing-price-detail">
-          {options[id].map(option => <li id={option === 'halaleset' || option === 'szagtalanitas' || option === 'teljes-koru' ? option : undefined}>
+          {options[id].map(option => <li id={option === 'halaleset' || option === 'teljes-koru' ? option : undefined}>
             <span>{services.find(item => item.id === option)?.title}</span>
             <strong>{money(pricing.services[option].from)}</strong>
             <a class="text-link" href={journeyLink('/arak/', href, option)}>Megnézem a kalkulátorban <ArrowRight size={17} /></a>

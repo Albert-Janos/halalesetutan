@@ -1,7 +1,7 @@
 ---
 import { MapPin, Clock3, Moon, Menu, ChevronDown, Phone } from '@lucide/astro'
 import { site, services } from '../site'
-import { servicePaths } from '../routes'
+import { extremePath, servicePaths } from '../routes'
 
 const { pricingHref = '/arak/' } = Astro.props
 const nav = [['Árak', pricingHref], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tudnivalok'], ['Kapcsolat', '/kapcsolat/']]
@@ -21,7 +21,7 @@ const nav = [['Árak', pricingHref], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/
           <details class="nav-services"><summary>Szolgáltatások <ChevronDown size={15} /></summary>
             <div class="dropdown">
               <a href="/#szolgaltatasok">Összes szolgáltatás</a>
-              {services.map(service => <a href={servicePaths[service.id]}>{service.title}</a>)}
+              <a href={extremePath}>Extrém takarítás</a>{services.map(service => <a href={servicePaths[service.id]}>{service.title}</a>)}
             </div>
           </details>
           {nav.map(([label, href]) => <a href={href}>{label}</a>)}

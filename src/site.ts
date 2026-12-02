@@ -18,6 +18,10 @@ export const services = [
   { id: 'teljes-koru', title: 'Teljes körű takarítás és kiürítés', price: pricing.services['teljes-koru'].from, image: 'result-03', summary: 'Kiürítés és higiéniai rendbetétel egy kézben, egyeztetett sorrendben.', detail: 'Egy szervezésben végezzük a válogatást, az elszállítást és a speciális takarítást. Indokolt esetben a kapcsolódó kártevőirtásról is egyeztetünk.' },
 ] as const
 
+export const extremeService = { id: 'extrem', title: 'Extrém takarítás' } as const
+export const quoteInterests = [...services, extremeService] as const
+export type QuoteInterest = typeof quoteInterests[number]['id']
+
 export const money = (price: number) => formatFt(price) + '-tól'
 
 export const steps = [

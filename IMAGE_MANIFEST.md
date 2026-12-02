@@ -12,11 +12,14 @@ A végleges fotók megrendelői anyagok. Az előnézet jelenlegi illusztrációi
 | Főoldal | HOME-EQUIP-01 · `home-equip-01.webp` | Saját ipari gép és védőfelszerelés munka előtt | 3:2, az eszközök középen | 1200 / 720 px |
 | Árak | – | Árlista és kalkulátor, fotóhely nélkül | – | – |
 | Haláleset utáni speciális takarítás | SPECIAL-HERO-01 · `special-hero-01.webp` | Előkészített saját védőfelszerelés és zárt szállítótáska, érintett felületek mutatása nélkül | 3:2, a főmotívum a kép középső sávjában | 1440 / 720 px |
-| Fertőtlenítés és szagtalanítás | TREAT-HERO-01 · `treat-hero-01.webp` | Kesztyűs kéz mosható munkafelületet tisztít | 3:2, kendő és kéz középen | 1200 / 720 px |
-| Fertőtlenítés és szagtalanítás | TREAT-ODOR-01 · `treat-odor-01.webp` | Saját szagtalanító berendezés előkészítve, üres helyiségben | 3:2, a készülék teljesen látható | 1200 / 720 px |
+| Extrém takarítás | EXTREME-HERO-01 · `extrem-hero.webp` | Valósághű elhanyagolt lakószoba eldobozolt vagy felhalmozott hétköznapi tárgyakkal | 3:2, a főmotívum a kép középső 70%-ában | 1440 / 720 px |
+| Extrém takarítás | EXTREME-WORK-01 · `extrem-work.webp` | Saját munkatárs speciális takarítási munkafolyamat közben, a gép és a kezelt felület látható | 3:2, gép és kéz középen, azonosító részletek nélkül | 1440 / 720 px |
+| Extrém takarítás | EXTREME-RESULT-01 · `extrem-result.webp` | Rendezett, kitakarított, hétköznapi lakótér természetes fénnyel | 3:2, a teljes tér érzékelhető álló mobilnézetben is | 1440 / 720 px |
 | Hagyatékkiürítés | ESTATE-HERO-01 · `estate-hero-01.webp` | Válogatás és dobozolás azonosítható iratok és ügyféladatok nélkül | 3:2, doboz és válogató kéz középen | 1200 / 720 px |
 | Rólunk | ABOUT-TEAM-01 · `about-team-01.webp` | Saját csapat felkészülés közben | 3:2, mobilon a főszereplők középen | 1200 / 720 px |
 | Rólunk | ABOUT-VAN-01 · `about-van-01.webp` | Jelöletlen jármű oldalnézetből, semleges környezetben | 3:2, teljes jármű a képen | 1200 / 720 px |
 | Kapcsolat és ajánlatkérés | CONTACT-MAP-01 · `terulet.svg` | Meglévő tájékoztató Budapest-térkép | 650×380 SVG, teljes képkivágás | SVG |
 
 Az anyag legyen dokumentarista, visszafogott és ügyfélazonosítóktól mentes. A saját felszerelést a ténylegesen átadott képekkel mutatjuk be.
+
+Az extrém takarítás három képe generált előnézeti illusztráció. A végleges műhelyfotókhoz kerülendő a sokkoló szennyeződés, az ügyfél azonosíthatósága és a megrendezett előtte–utána állítás.

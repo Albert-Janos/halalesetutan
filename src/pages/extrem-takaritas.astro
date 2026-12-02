@@ -1,0 +1,111 @@
+---
+import { ArrowRight, ChevronDown, Clock3, Moon, Phone, ShieldCheck, Truck } from '@lucide/astro'
+import Commercial from '../layouts/Commercial.astro'
+import { extremePath, journeyLink } from '../routes'
+import { pricing } from '../pricing.config'
+import { extremeService, money, site } from '../site'
+
+const quoteHref = journeyLink('/kapcsolat/', extremePath, extremeService.id)
+const cases = [
+  ['Erősen szennyezett vagy elhanyagolt lakás', 'Helyiségenként mérjük fel, mi akadályozza a rendbetételt, mely felületek kezelhetők és mivel érdemes kezdeni.'],
+  ['Felhalmozással érintett ingatlan', 'Önnel egyeztetjük, mi maradjon meg, mi kerüljön külön, és mi szállítható el. A hozzáférhető részeken ehhez igazítjuk a takarítás sorrendjét.'],
+  ['Baleset utáni speciális takarítás', 'A helyszín felszabadítása után felmérjük az érintett felületeket és egyeztetjük a szükséges tisztítást.'],
+  ['Kártevőkkel érintett ingatlan', 'A rendbetétel során figyelembe vesszük a kártevők jelenlétét. Ha külön kártevőirtás szükséges, egyeztetjük, hogyan illeszkedjen a takarításhoz.'],
+  ['Kiürítés és takarítás együtt', 'Ha ingóságok elszállítására is szükség van, a válogatást, a kiürítést és a takarítást egy munkasorrendben egyeztetjük.'],
+  ['Fertőtlenítés és szagtalanítás', 'A helyszín alapján döntjük el, indokolt-e célzott fertőtlenítés vagy külön szagtalanítás a takarítás mellett.'],
+]
+const steps = [
+  ['Megbeszéljük a helyzetet', 'Telefonon elég elmondania, melyik településen és milyen állapotban van az ingatlan.'],
+  ['Felmérjük a munkát', 'Tisztázzuk a hozzáférést, az érintett helyiségeket, a megőrzendő tárgyakat és a szükséges kezeléseket.'],
+  ['Egyeztetjük az árat és a munkasorrendet', 'A felmérés alapján egyedi ajánlatot adunk. Átadáskor áttekintjük az elvégzett munkát és a további teendőket.'],
+]
+const faq = [
+  ['Milyen gyorsan tudnak kezdeni?', 'Éjjel-nappal elérhetők vagyunk és dolgozunk. Sürgős esetben akár azonnali munkakezdés is lehetséges a helyszín hozzáférhetősége és a csapat kapacitása szerint.'],
+  ['Mindig ki kell üríteni az egész lakást?', 'A felmérésen helyiségenként egyeztetjük, hol kell válogatni, elszállítani vagy takarítani. Ön dönt a megtartandó tárgyakról.'],
+  ['Mi határozza meg az ajánlatot?', 'Az érintett terület, az ingatlan és a felületek állapota, a hozzáférés, valamint a szükséges válogatás, elszállítás és külön kezelések. Éjszakai felárat nem számítunk fel.'],
+  ['Ott kell lennem a munkavégzésnél?', 'Ha a kulcsátadást, a feladatokat és az átvételt előre egyeztetjük, személyes jelenlét nélkül is megszervezhető a munka.'],
+]
+const treatments = [
+  { id: 'fertotlenites', title: 'Célzott fertőtlenítés', text: 'A kezelést az érintett felületek anyagához és használatához választjuk. A helyszínen egyeztetjük, mely helyiségekben indokolt.' },
+  { id: 'szagtalanitas', title: 'Szagtalanítás', text: 'Tartós szagnál először a forrást keressük. A szagtalanítás módját a helyiséghez igazítjuk, az ózongenerátort indokolt esetben alkalmazzuk.' },
+] as const
+---
+<Commercial title="Extrém takarítás Budapesten és környékén" description="Erősen szennyezett, elhanyagolt vagy felhalmozással érintett ingatlanok diszkrét rendbetétele. Egyeztessen éjjel-nappal, extrém takarítás egyedi ajánlattal." quoteService={extremeService.id}>
+  <section class="landing-hero">
+    <div class="wrap landing-hero-grid">
+      <div class="landing-copy">
+        <p class="eyebrow">{site.area}</p>
+        <h1>Extrém takarítás nehéz helyzetekben</h1>
+        <p class="lead">Segítünk, ha egy erősen szennyezett, elhanyagolt vagy felhalmozással érintett ingatlant kell rendbe tenni. Diszkréten, ítélkezés nélkül beszéljük át, mire van szüksége.</p>
+        <div class="extreme-actions"><a class="button" href={site.tel}><Phone size={19} />{site.phone}</a><a class="text-link" href={quoteHref}>Egyedi ajánlatot kérek <ArrowRight size={17} /></a></div>
+      </div>
+      <figure class="scene photo-slot"><img src="/images/extrem-hero.webp" alt="Elhanyagolt lakószoba eldobozolt és felhalmozott tárgyakkal" width="1440" height="960" fetchpriority="high" /><figcaption>Illusztráció</figcaption></figure>
+    </div>
+  </section>
+  <div class="trust-band"><ul class="wrap trust">
+    <li><Clock3 size={22} />0–24 elérhetőség és munkavégzés</li>
+    <li><Truck size={22} />Jelöletlen gépjármű</li>
+    <li><ShieldCheck size={22} />Diszkrét ügyintézés</li>
+    <li><Moon size={22} />Éjszakai felár nélkül</li>
+  </ul></div>
+
+  <section class="section wrap">
+    <h2>Milyen helyzetekben segítünk?</h2>
+    <dl class="extreme-cases">
+      {cases.map(([heading, detail]) => <div><dt>{heading}</dt><dd>{detail}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="section soft">
+    <div class="wrap split">
+      <figure class="scene photo-slot"><img src="/images/extrem-work.webp" alt="Ipari takarítógéppel végzett helyszíni padlótisztítás" width="1440" height="960" loading="lazy" /><figcaption>Illusztráció</figcaption></figure>
+      <div>
+        <h2>A felméréstől az átadásig</h2>
+        <p>Rutinos, összeszokott csapatunk speciális felszereléssel és saját gépparkkal dolgozik.</p>
+        <ol class="extreme-steps">{steps.map(([heading, detail]) => <li><h3>{heading}</h3><p>{detail}</p></li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap split">
+    <div>
+      <h2>Egyedi ajánlat az ingatlan állapota alapján</h2>
+      <p>Az extrém takarítás árát az érintett terület, a szennyezettség, a hozzáférés és a szükséges munkák együtt határozzák meg. Felmérés után elmondjuk, milyen feladatokkal és költséggel számolhat.</p>
+      <p>Sürgős esetben akár azonnal is elkezdhetjük a munkát, ha a helyszín hozzáférhető és a csapat rendelkezésre áll.</p>
+    </div>
+    <figure class="scene photo-slot"><img src="/images/extrem-result.webp" alt="Rendezett lakószoba a takarítás utáni állapot illusztrálására" width="1440" height="960" loading="lazy" /><figcaption>Illusztráció</figcaption></figure>
+  </section>
+
+  <section class="section pale"><div class="wrap landing-scope">
+    <div><h2>Fertőtlenítés és szagtalanítás külön is</h2><p>Ha célzott kezelésre van szüksége, az önálló szolgáltatások induló ára tájékoztatást ad.</p></div>
+    <ul class="landing-price-detail">{treatments.map(item => <li id={item.id}>
+      <h3>{item.title}</h3><p>{item.text}</p>
+      <strong>{money(pricing.services[item.id].from)}</strong>
+      <a class="text-link" href={journeyLink('/arak/', extremePath, item.id)}>Megnézem a kalkulátorban <ArrowRight size={17} /></a>
+    </li>)}</ul>
+  </div></section>
+
+  <section class="section wrap faq">
+    <h2>Gyakori kérdések</h2>
+    <div>{faq.map(([question, answer]) => <details><summary>{question}<ChevronDown size={19} /></summary><p>{answer}</p></details>)}</div>
+  </section>
+
+  <section class="callout"><div class="wrap callout-inner">
+    <div><h2>Egyeztessünk a helyszínről</h2><p>A település és az érintett helyiségek rövid leírása elég az első egyeztetéshez.</p></div>
+    <a class="button white" href={quoteHref}>Ajánlatkérés <ArrowRight size={18} /></a>
+  </div></section>
+</Commercial>
+
+<style>
+  .extreme-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+  .extreme-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 30px; margin-top: 25px; }
+  .extreme-cases > div { border-top: 1px solid var(--border); padding-top: 16px; }
+  .extreme-cases dt { color: var(--primary); font: 760 20px/1.26 'Manrope Variable', sans-serif; }
+  .extreme-cases dd { margin-top: 7px; color: var(--muted); }
+  .extreme-steps { margin-top: 18px; padding-left: 22px; }
+  .extreme-steps li { padding: 8px 0 8px 6px; }
+  .extreme-steps li::marker { color: var(--accent); font-weight: 750; }
+  .extreme-steps h3 { font-size: 19px; margin-bottom: 5px; }
+  @media (max-width: 850px) { .extreme-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 540px) { .extreme-cases { grid-template-columns: 1fr; gap: 16px; } }
+</style>
