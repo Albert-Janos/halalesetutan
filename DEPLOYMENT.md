@@ -43,3 +43,9 @@ Projekt: `halalesetutan`. Repository: `Albert-Janos/halalesetutan`. Gyökér: a 
 A bekötési sorrendet, a www-átirányítást és a visszaállítást lásd az [élesítési ellenőrzőlistában](LAUNCH_CHECKLIST.md).
 
 Az impresszum, a cookie-tájékoztató és a szolgáltatási feltételek linkjei a `PUBLIC_IMPRINT_URL`, `PUBLIC_COOKIE_URL` és `PUBLIC_TERMS_URL` buildváltozókkal adhatók hozzá. Csak közzétett HTTPS-címet állítson be.
+
+## Tételes árkalkulátor és érdeklődéstípusok
+
+A `/api/estimate` számpéldájához használható a `{"service":"hagyatek","amounts":{"normal":5},"zone":"budapest","floor":0,"lift":null}` JSON a tesztelt hosttal egyező Origin fejléccel. Az elvárt nettó 50 000 Ft, ÁFA 13 500 Ft, bruttó 63 500 Ft. A szolgáltatási igény és a visszahívás egyaránt a `/api/quote` végpontot és a meglévő Resend, Turnstile és D1 kötéseket használja. Az igénynél a szerver az árverziót és a jóváhagyott bruttó összeget is ellenőrzi. Az ügyfél-visszaigazolás a szolgáltatási igényhez jár.
+
+Az Ads szolgáltatási konverzió meglévő változója `PUBLIC_GOOGLE_ADS_QUOTE_LABEL`. Külön visszahívási konverzióhoz a `PUBLIC_GOOGLE_ADS_CALLBACK_LABEL` állítható be. A két esemény kizárólag elfogadott szerverválasz után fut. Ugyanezeket ne importálja második elsődleges konverzióként a GA4-ből. Éles hozzáférés nélkül az automatizált tesztek a szolgáltatói válaszokat szimulálják.

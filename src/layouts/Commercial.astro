@@ -10,7 +10,7 @@ import { journeyLink } from '../routes'
 import { quoteInterests, type QuoteInterest } from '../site'
 import type { LandingService } from '../routes'
 
-const { title, description, service, quoteService = service } = Astro.props as { title: string; description: string; service?: LandingService; quoteService?: QuoteInterest }
+const { title, description, service, pricingService = service, quoteService = service } = Astro.props as { title: string; description: string; service?: LandingService; pricingService?: QuoteInterest; quoteService?: QuoteInterest }
 const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/'
 const quoteHref = here === '/kapcsolat/' ? '#urlap' : journeyLink('/kapcsolat/', here, quoteService)
 ---
@@ -22,7 +22,7 @@ const quoteHref = here === '/kapcsolat/' ? '#urlap' : journeyLink('/kapcsolat/',
     <PageMetadata {title} {description} service={quoteInterests.find(item => item.id === quoteService)?.title} />
   </head>
   <body class="commercial">
-    <SiteHeader pricingHref={service ? journeyLink('/arak/', here, service) : '/arak/'} />
+    <SiteHeader pricingHref={pricingService ? journeyLink('/arak/', here, pricingService) : '/arak/'} />
     <main id="tartalom"><slot /></main>
     <SiteFooter quoteHref={quoteHref} carryJourney={here === "/arak/"} />
   </body>

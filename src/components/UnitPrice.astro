@@ -1,0 +1,8 @@
+---
+import { items, type Item } from '../pricing.config'
+import { formatFt, grossPrice, unitLabel } from '../estimate'
+const { item } = Astro.props as { item: Item }
+const { net } = items[item]
+const unit = unitLabel(item)
+---
+<span class="unit-price"><strong>{formatFt(grossPrice(net))}/{unit} bruttó</strong><small>{formatFt(net)}/{unit} nettó + ÁFA</small></span>

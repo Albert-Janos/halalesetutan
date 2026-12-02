@@ -6,7 +6,7 @@
 | S02 | Tapadó fejléc, szolgáltatásmenü és mobilmenü |
 | S03 | Osztott hero, telefonos CTA és árhivatkozás |
 | S04 | Négy elemes bizalmi sáv |
-| S05 | Hat szolgáltatáskártya, induló árak és nyitható részletek |
+| S05 | Hat szolgáltatáskártya, egységárak és nyitható részletek |
 | S06 | Empátiablokk |
 | S07 | Sürgős telefonos segítség |
 | S08 | Ötlépéses folyamat |

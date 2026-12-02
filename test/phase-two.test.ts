@@ -2,75 +2,74 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
-import { estimatePrice, estimateSummary, parseEstimate } from '../src/estimate.ts'
-import { pricing, conditions, urgencies } from '../src/pricing.config.ts'
-import type { EstimateInput, Extra } from '../src/pricing.config.ts'
+import { estimatePrice, formatFt, parseEstimate, quantity } from '../src/estimate.ts'
+import { flows, items, pricing } from '../src/pricing.config.ts'
+import type { EstimateInput, Service } from '../src/pricing.config.ts'
 import { estimateEndpoint, quoteEndpoint } from '../src/server/api.ts'
-import { d1Store } from '../src/server/store.ts'
 import { normalizePhone } from '../src/server/quote.ts'
+import { d1Store } from '../src/server/store.ts'
 import { onRequest as pagesEstimate } from '../functions/api/estimate.ts'
 import { onRequest as pagesQuote } from '../functions/api/quote.ts'
 
-const simple: EstimateInput = { service: 'halaleset', area: 'up40', zone: 'up30', condition: 'known', urgency: 'today', extras: ['szagtalanitas'] }
-
-test('versioned prices, exact lower bound, upper rounding and zero surcharges', () => {
-  const result = estimatePrice(simple)
-  assert.equal(result.labor, 116870)
-  assert.equal(result.travel, 9900)
-  assert.equal(result.minimum, 156670)
-  assert.equal(result.maximum, 196000)
-  assert.equal(result.version, pricing.version)
-  assert.deepEqual(result.surcharges, { night: 0, weekend: 0, holiday: 0 })
-  const starting = estimatePrice({ ...simple, area: 'up20', zone: 'budapest', extras: [] })
-  assert.equal(starting.minimum, pricing.services.halaleset.from)
-})
-
-test('all supported pricing combinations use a valid range or an individual offer', () => {
-  const extras = Object.keys(pricing.extras) as Extra[]
-  let combinations = 0
-  for (const service of ['unknown', ...Object.keys(pricing.services)])
-    for (const area of Object.keys(pricing.areas))
-      for (const zone of Object.keys(pricing.zones))
-        for (const condition of Object.keys(conditions))
-          for (const urgency of Object.keys(urgencies))
-            for (let mask = 0; mask < 2 ** extras.length; mask++) {
-              const input = parseEstimate({ service, area, zone, condition, urgency, extras: extras.filter((_, n) => mask & (1 << n)) })
-              assert.ok(input)
-              const result = estimatePrice(input)
-              const numeric = ['halaleset', 'fertotlenites'].includes(service) &&
-                !['over100', 'unknown'].includes(area) && zone !== 'unknown' && condition === 'known' && mask < 2
-              assert.equal(result.minimum !== null, numeric)
-              assert.equal(result.maximum !== null, numeric)
-              assert.doesNotMatch(estimateSummary(result), /NaN|Infinity/)
-              if (numeric) {
-                assert.ok(result.minimum! >= result.starting!)
-                assert.equal(result.maximum, Math.ceil(result.minimum! * 1.25 / 1000) * 1000)
-              }
-              combinations++
-            }
-  assert.equal(combinations, 20160)
-})
-
-test('included and repeated extras do not create an extra charge', () => {
-  const input = parseEstimate({ ...simple, extras: ['szagtalanitas', 'szagtalanitas'] })
-  assert.ok(input)
-  assert.deepEqual(estimatePrice(input), estimatePrice(simple))
-  for (const [service, extra] of [['szagtalanitas', 'szagtalanitas'], ['hagyatek', 'butor'], ['teljes-koru', 'hagyatek']]) {
-    const selection = parseEstimate({ ...simple, service, extras: [extra] })
-    assert.ok(selection)
-    assert.equal(estimatePrice(selection).extras[0].included, true)
-    assert.equal(estimatePrice(selection).minimum, null)
+const simple: EstimateInput = { service: 'hagyatek', amounts: { normal: 5 }, zone: 'budapest', floor: 0, lift: null }
+const combined: EstimateInput = {
+  service: 'halaleset', amounts: { surface: 5, fluidSurface: 2, contaminated: 3, textiles: 1, ozone: 60, ulv: 60 },
+  zone: 'pest', floor: 0, lift: null,
+}
+const cases = [
+  ['normál kiürítés', simple, 50000, 63500],
+  ['kiürítés lift nélkül', { ...simple, zone: 'pest', floor: 2, lift: false }, 125000, 158750],
+  ['kiürítés lifttel', { ...simple, zone: 'pest', floor: 2, lift: true }, 75000, 95250],
+  ['testnedves felület', { ...simple, service: 'halaleset', amounts: { fluidSurface: 2 }, floor: 3, lift: false }, 20000, 25400],
+  ['három zsák textília', { ...simple, service: 'kiurites', amounts: { textiles: 3 } }, 60000, 76200],
+  ['kombinált becslés', combined, 181000, 229870],
+  ['teljes kombináció emeleti felárral', { ...combined, service: 'teljes-koru', amounts: { ...combined.amounts, fluids: 1, textiles: 2 }, floor: 2, lift: false }, 271000, 344170],
+  ['extrém takarítás, regionális kiszállás', { ...simple, service: 'extrem', amounts: { contaminated: 1.5, surface: .5 }, zone: 'regional' }, 63000, 80010],
+] as const
+for (const [name, raw, net, gross] of cases) {
+  test(name, () => {
+    const input = parseEstimate(raw)
+    assert.ok(input)
+    const result = estimatePrice(input)
+    assert.equal(result.net, net)
+    assert.equal(result.gross, gross)
+    assert.equal(result.vat, gross - net)
+    assert.equal(result.net, result.work + result.extras + result.floor + result.travel)
+    assert(!result.fees.some(fee => fee.id === 'textiles' && !('textiles' in raw.amounts)))
+  })
+}
+for (const [item, limits] of [['ozone', [30, 30.5, 60, 60.5]], ['ulv', [50, 50.5, 100, 100.5]]] as const) {
+  test(item + ' megkezdett területegységek', () => {
+    for (const [index, amount] of limits.entries()) {
+      const input = parseEstimate({ ...simple, service: 'fertotlenites', amounts: { [item]: amount } })
+      assert.ok(input)
+      assert.equal(estimatePrice(input).net, [10000, 20000, 20000, 30000][index])
+    }
+  })
+}
+test('mind a hat munkafolyamat kizárólag engedélyezett tételeket fogad', () => {
+  for (const service of Object.keys(flows) as Service[]) {
+    const allowed = [...flows[service].work, ...flows[service].extras]
+    const input = parseEstimate({ ...simple, service, amounts: Object.fromEntries(allowed.map(id => [id, 1])) })
+    assert.ok(input)
+    assert.equal(estimatePrice(input).fees.length, allowed.length)
+    const forbidden = Object.keys(items).find(id => !allowed.some(item => item === id))
+    if (forbidden) assert.equal(parseEstimate({ ...input, amounts: { ...input.amounts, [forbidden]: 1 } }), null)
   }
-  assert.equal(parseEstimate({ ...simple, service: ['halaleset', 'fertotlenites'] }), null)
-  assert.equal(parseEstimate({ ...simple, zone: '__proto__' }), null)
-  assert.equal(parseEstimate({ ...simple, urgency: 'weekend' }), null)
+  assert.equal(quantity('0,5'), .5)
+  assert.equal(quantity('1,5', true), null)
+  for (const invalid of [-1, Infinity, NaN, '0,5,1', '1e3', '3.123', '10001']) assert.equal(quantity(invalid), null)
+  for (const update of [{ amounts: {} }, { amounts: { normal: -1 } }, { zone: 'outside' }, { floor: .5 }, { lift: 'false' }, { floor: 2, lift: null }]) {
+    assert.equal(parseEstimate({ ...simple, ...update }), null)
+  }
+  assert.ok(parseEstimate({ service: null, amounts: {}, zone: null, floor: null, lift: null }, true))
 })
-
 const origin = 'https://preview.example'
 const request = (path: string, value: unknown, headers: HeadersInit = {}) => new Request(origin + path, {
   method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(value),
 })
-const quote = { name: 'Árvíz <teszt>', phone: '06 (70) 803-5094', town: 'Budapest', email: 'customer@example.com', note: '<img src=x onerror=alert(1)>\nMegjegyzés', privacy: true, website: '', token: 'test-token', estimate: simple, urgency: null }
+const quote = { kind: 'service', sourcePath: '/arak/', landingPath: '/arak/', step: 6, address: '', timing: '', priceVersion: pricing.version, approvedGross: 63500, name: 'Árvíz <teszt>', phone: '06 (70) 803-5094', town: 'Budapest', email: 'customer@example.com', note: '<img src=x onerror=alert(1)>\nMegjegyzés', privacy: true, website: '', token: 'test-token', estimate: simple, urgency: null }
+const callback = { ...quote, kind: 'callback', estimate: null, step: 1, email: '' }
 const env = { RESEND_API_KEY: 'test-key', QUOTE_FROM_EMAIL: 'quote@sender.example', TURNSTILE_SECRET_KEY: 'test-secret', TURNSTILE_HOSTNAME: 'preview.example', QUOTE_HMAC_SECRET: 'test-only-hmac-key-material-32-bytes', QUOTE_PRIVACY_VERSION: 'test-v1' }
 const time = new Date('2026-12-02T12:00:00Z')
 
@@ -106,7 +105,7 @@ test('server endpoint matches client estimate and ignores supplied totals', asyn
   assert.equal(response.status, 200)
   assert.deepEqual(await response.json(), estimatePrice(simple))
   assert.equal(response.headers.get('cache-control'), 'no-store')
-  assert.equal((await estimateEndpoint(request('/api/estimate', { ...simple, area: 'invalid' }))).status, 400)
+  assert.equal((await estimateEndpoint(request('/api/estimate', { ...simple, zone: 'invalid' }))).status, 400)
   assert.equal((await estimateEndpoint(request('/api/estimate', simple, { Origin: 'https://other.example' }))).status, 403)
   assert.equal((await estimateEndpoint(new Request(origin + '/api/estimate'))).status, 405)
   assert.equal((await estimateEndpoint(request('/api/estimate', { large: 'á'.repeat(2500) }))).status, 413)
@@ -126,12 +125,12 @@ test('linked submission recalculates and sends both escaped multipart templates'
   assert.deepEqual(customer.payload.to, ['customer@example.com'])
   assert.equal(business.payload.reply_to, quote.email)
   assert.equal(business.payload.from, env.QUOTE_FROM_EMAIL)
-  assert.equal(business.payload.subject, 'SÜRGŐS – Új ajánlatkérés – Budapest')
+  assert.equal(business.payload.subject, 'Új szolgáltatási igény – Normál lakás- és hagyatékkiürítés – Budapest')
   assert.equal(business.headers.get('idempotency-key'), id + '/business')
   assert.equal(customer.headers.get('idempotency-key'), id + '/customer')
   for (const message of [business, customer]) {
     assert.match(message.payload.html, /width=device-width/)
-    assert.ok(message.payload.text.includes(estimateSummary(estimatePrice(simple))))
+    assert.ok(message.payload.text.includes(formatFt(estimatePrice(simple).gross)))
   }
   assert.match(business.payload.html, /tel:\+36708035094/)
   assert.match(business.payload.html, /&lt;img/)
@@ -146,13 +145,13 @@ test('linked submission recalculates and sends both escaped multipart templates'
 test('standalone request without email only sends the business message', async t => {
   const f = fixture()
   t.after(() => f.db.close())
-  const response = await f.submit({ ...quote, estimate: null, urgency: null, email: '' })
+  const response = await f.submit(callback)
   assert.equal(response.status, 201)
   assert.equal((await response.json()).confirmation, 'not-requested')
   assert.equal(f.mail.length, 1)
   assert.equal(f.mail[0].payload.reply_to, undefined)
-  assert.equal(f.mail[0].payload.subject, 'Új ajánlatkérés – Haláleset Után – Budapest')
-  assert.match(f.mail[0].payload.text, /Önálló űrlap/)
+  assert.equal(f.mail[0].payload.subject, 'Új visszahíváskérés')
+  assert.match(f.mail[0].payload.text, /Kalkuláció lépése: 1/)
 })
 
 test('malformed, honeypot, injection, consent, phone and missing config fail closed', async t => {
@@ -193,7 +192,7 @@ test('Turnstile enforces action and host, rate limit fires before the sixth veri
 test('a concurrent duplicate is reserved atomically and sends once', async t => {
   const f = fixture()
   t.after(() => f.db.close())
-  const results = await Promise.all([f.submit({ ...quote, email: '' }), f.submit({ ...quote, email: '' })])
+  const results = await Promise.all([f.submit(callback), f.submit(callback)])
   assert.deepEqual(results.map(r => r.status).sort(), [201, 409])
   assert.equal(f.mail.length, 1)
 })
@@ -221,20 +220,34 @@ test('commercial source and submission path are distinct and allowlisted', async
   const f = fixture()
   t.after(() => f.db.close())
   assert.equal((await f.submit({ ...quote, sourcePath: 'https://other.example/?phone=123' })).status, 400)
-  const response = await f.submit({ ...quote, estimate: null, interestService: 'hagyatek', sourcePath: '/hagyatekkiurites/', landingPath: '/kapcsolat/' })
+  const response = await f.submit({ ...callback, interestService: 'hagyatek', sourcePath: '/hagyatekkiurites/', landingPath: '/kapcsolat/' })
   assert.equal(response.status, 201)
   assert.match(f.mail[0].payload.text, /Forrásoldal: \/hagyatekkiurites\//)
   assert.match(f.mail[0].payload.text, /Beküldési oldal: \/kapcsolat\//)
-  assert.match(f.mail[0].payload.text, /Szolgáltatás: Hagyatékkiürítés/)
-  assert.equal((await f.submit({ ...quote, estimate: null, interestService: 'hagyatek', sourcePath: '/arak/', landingPath: '/kapcsolat/' })).status, 409)
+  assert.match(f.mail[0].payload.text, /Szolgáltatás: Normál lakás- és hagyatékkiürítés/)
+  assert.equal((await f.submit({ ...callback, interestService: 'hagyatek', sourcePath: '/arak/', landingPath: '/kapcsolat/' })).status, 409)
 })
 
-test('extreme cleaning has quote attribution without a numeric calculator option', async t => {
+test('extrém takarítás részleges visszahívási kontextussal', async t => {
   const f = fixture()
   t.after(() => f.db.close())
-  assert.equal(parseEstimate({ ...simple, service: 'extrem' }), null)
-  const response = await f.submit({ ...quote, estimate: null, interestService: 'extrem', sourcePath: '/extrem-takaritas/', landingPath: '/kapcsolat/' })
+  assert.ok(parseEstimate({ ...simple, service: 'extrem' }))
+  const response = await f.submit({ ...callback, estimate: { service: 'extrem', amounts: { surface: '1,5' }, zone: null, floor: null, lift: null }, sourcePath: '/extrem-takaritas/', landingPath: '/kapcsolat/' })
   assert.equal(response.status, 201)
   assert.match(f.mail[0].payload.text, /Szolgáltatás: Extrém takarítás/)
+  assert.match(f.mail[0].payload.text, /1,5 m²/)
   assert.match(f.mail[0].payload.text, /Forrásoldal: \/extrem-takaritas\//)
+})
+
+test('régi árverzió vagy eltérő jóváhagyott összeg új jóváhagyást igényel', async t => {
+  const f = fixture()
+  t.after(() => f.db.close())
+  for (const update of [{ priceVersion: 'old' }, { approvedGross: 1 }]) {
+    const response = await f.submit({ ...quote, ...update })
+    assert.equal(response.status, 409)
+    assert.deepEqual((await response.json()).estimate, estimatePrice(simple))
+  }
+  assert.equal(f.verifications, 0)
+  assert.equal(f.mail.length, 0)
+  assert.equal((await f.submit()).status, 201)
 })

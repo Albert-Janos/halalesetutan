@@ -1,0 +1,13 @@
+---
+import { formatFt, grossPrice } from '../estimate'
+const { title, rows } = Astro.props as { title: string; rows: { label: string; net: number; unit: string }[] }
+---
+<table class="unit-table">
+  <caption>{title}</caption>
+  <thead><tr><th scope="col">Szolgáltatás</th><th scope="col">Nettó egységár</th><th scope="col">Bruttó egységár</th></tr></thead>
+  <tbody>{rows.map(row => <tr>
+    <th scope="row">{row.label}</th>
+    <td>{formatFt(row.net)}<small>/{row.unit}</small></td>
+    <td><strong>{formatFt(grossPrice(row.net))}</strong><small>/{row.unit}</small></td>
+  </tr>)}</tbody>
+</table>

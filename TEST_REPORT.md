@@ -101,3 +101,11 @@ Mobil Lighthouse laboreredmények a helyi statikus buildről. Az indexelési til
 | /hagyatekkiurites/ | 96 | 100 | 100 | 69 | 2,86 s | 0,000 |
 | /rolunk/ | 99 | 100 | 100 | 69 | 2,19 s | 0,000 |
 | /kapcsolat/ | 100 | 98 | 100 | 69 | 0,76 s | 0,000 |
+
+## Tételes egységáras kalkulátor
+
+- A teljes Node tesztcsomag 21 tesztje átment. Tartalmazza a Budapest, Pest és regionális kiszállást, a liftfeltételt, a testnedves felületet, a textilzsákot, az ózon és ULV határértékeit, valamint a 229 870 és 344 170 Ft-os kombinációt. Ellenőrzi a kliens és az API számszaki egyezését, az árverzió-váltást, a szerveroldali árszámítást és a visszaélésszűrést is.
+- Az Astro build és a TypeScript/Astro diagnosztika sikeres. A hét kereskedelmi oldal megmaradt.
+- A helyi Chromium mind a hat kalkulátorútvonalat bejárta. Ellenőrizve az előválasztás, az üres lépések átugrása, a tizedesvessző, a kiegészítők ki- és bekapcsolása, a szennyezett tárgyak miatti átvezetés, az emelet, az eredmény és a visszahívó ablak bezárása. A szimulált régi ár után a felület ismét jóváhagyást kért és megőrizte az űrlap adatait.
+- Mind a hét oldalt 320, 390, 768 és 1440 px-en ellenőriztem. A nyilvános árlista mindhárom táblázata elfért vízszintes görgetés nélkül. A hét oldal meta robots beállítása és az elavult árkommunikáció eltávolítása ellenőrizve.
+- A helyi Wrangler Pages Functions árbecslése a böngészővel egyezett, a `/arak/` válasz fejléce `noindex, nofollow`. Az érdeklődési folyamatok böngészős tesztjében a szolgáltatói válaszok szimuláltak. A külön Node-tesztek Resend és Turnstile próbaválaszokat, valamint helyi SQLite-ot használnak. Éles Resend-kézbesítés és Google Ads/GA4 konverzió külön hozzáférést igényel.

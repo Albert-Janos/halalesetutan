@@ -1,4 +1,5 @@
 import { estimatePrice, parseEstimate } from '../estimate.ts'
+import { pricing } from '../pricing.config.ts'
 import { site } from '../site.ts'
 import { parseQuote, turnstileAction } from './quote.ts'
 import { quoteEmails } from './email.ts'
@@ -83,6 +84,12 @@ export async function quoteEndpoint(
   if (body instanceof Response) return body
   const quote = parseQuote(body)
   if (!quote || body.website !== '') return error(400, invalid)
+  if (quote.kind === 'service' && quote.estimate) {
+    const current = estimatePrice(quote.estimate)
+    if (body.priceVersion !== pricing.version || body.approvedGross !== current.gross) {
+      return json({ message: 'A becslés frissült. Kérjük, ellenőrizze és hagyja jóvá újra a bruttó összeget.', estimate: current }, 409)
+    }
+  }
   const { RESEND_API_KEY, QUOTE_FROM_EMAIL, TURNSTILE_SECRET_KEY, TURNSTILE_HOSTNAME, QUOTE_HMAC_SECRET, QUOTE_PRIVACY_VERSION } = env
   if (!RESEND_API_KEY || !QUOTE_FROM_EMAIL || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(QUOTE_FROM_EMAIL)
     || /@(?:gmail|googlemail)\.com$/i.test(QUOTE_FROM_EMAIL)
@@ -92,7 +99,7 @@ export async function quoteEndpoint(
   try {
     const rateKey = 'ip:' + await fingerprint(QUOTE_HMAC_SECRET, ip)
     if (await store.rate(rateKey, now) > 5) return error(429, 'Túl sok próbálkozás. Kérjük, várjon néhány percet, vagy hívjon bennünket.')
-    const { token, sourcePath: _sourcePath, landingPath: _landingPath, ...data } = quote
+    const { token, sourcePath: _sourcePath, landingPath: _landingPath, step: _step, ...data } = quote
     const verification = await transport('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       body: new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
@@ -124,7 +131,7 @@ export async function quoteEndpoint(
     // The business request has been accepted even if optional confirmation or bookkeeping fails.
     await store.finish(hash, now + duplicateWindow).catch(() => {})
     let confirmation: 'not-requested' | 'accepted' | 'failed' = 'not-requested'
-    if (quote.email) {
+    if (quote.kind === 'service') {
       confirmation = 'failed'
       try {
         const response = await send('customer', { ...customer, to: [quote.email], reply_to: site.email })

@@ -1,40 +1,72 @@
-import { conditions, pricing, urgencies } from './pricing.config.ts'
-import type { EstimateInput, Extra } from './pricing.config.ts'
+import { flows, items, pricing, removal } from './pricing.config.ts'
+import type { EstimateInput, Item } from './pricing.config.ts'
 
-export const individualMessage = 'A pontos költségek meghatározásához személyes egyeztetés szükséges.'
-export const formatFt = (amount: number) => new Intl.NumberFormat('hu-HU').format(amount) + ' Ft'
-
+export const formatFt = (value: number) => new Intl.NumberFormat('hu-HU').format(value) + ' Ft'
+export const formatQuantity = (value: number) => new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 2 }).format(value)
+export const grossPrice = (net: number) => net + Math.round(net * pricing.vatPercent / 100)
 export const hasKey = <T extends object>(record: T, key: unknown): key is keyof T =>
   typeof key === 'string' && Object.hasOwn(record, key)
+export function unitLabel(item: Item) {
+  const definition = items[item]
+  return 'block' in definition ? `megkezdett ${definition.block} m²` : definition.unit
+}
+export const needsRemoval = (amounts: EstimateInput['amounts']) => removal.some(id => (amounts[id] ?? 0) > 0)
 
-export function parseEstimate(value: unknown): EstimateInput | null {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
-  const { service, area, zone, condition, urgency, extras } = value as Record<string, unknown>
-  if ((service !== 'unknown' && !hasKey(pricing.services, service)) || !hasKey(pricing.areas, area)
-    || !hasKey(pricing.zones, zone) || !hasKey(conditions, condition) || !hasKey(urgencies, urgency)
-    || !Array.isArray(extras) || extras.length > 10 || !extras.every(extra => hasKey(pricing.extras, extra))) return null
-  return { service, area, zone, condition, urgency, extras: [...new Set<Extra>(extras)].sort() }
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
+
+export function quantity(value: unknown, integer = false, max = 10000) {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !/^\d{1,5}(?:[.,]\d{1,2})?$/.test(value.trim()))) return null
+  const n = typeof value === 'number' ? value : Number(value.trim().replace(',', '.'))
+  return Number.isFinite(n) && n >= 0 && n <= max && (integer ? Number.isInteger(n) : Math.abs(n * 100 - Math.round(n * 100)) < 1e-8) ? n : null
+}
+
+export function parseEstimate(value: unknown, partial = false): EstimateInput | null {
+  if (!record(value) || !record(value.amounts)) return null
+  const { service, zone, floor, lift } = value
+  if (!(partial && service === null) && !hasKey(flows, service)) return null
+  if (!(partial && (zone === null || zone === 'outside')) && !hasKey(pricing.zones, zone)) return null
+  const flow = hasKey(flows, service) ? flows[service] : null
+  const allowed: readonly Item[] = flow ? [...flow.work, ...flow.extras] : []
+  const amounts: EstimateInput['amounts'] = {}
+  for (const id of Object.keys(value.amounts)) {
+    if (!hasKey(items, id) || !allowed.includes(id)) return null
+    const amount = quantity(value.amounts[id], id === 'textiles')
+    if (amount === null) return null
+    if (amount > 0) amounts[id] = amount
+  }
+  if (!partial && !Object.keys(amounts).length) return null
+  if (floor !== null && quantity(floor, true, 100) === null) return null
+  if (lift !== null && typeof lift !== 'boolean') return null
+  const moving = needsRemoval(amounts)
+  if (!partial && moving && (floor === null || (Number(floor) > 0 && lift === null))) return null
+  return {
+    service: service as EstimateInput['service'], amounts, zone: zone as EstimateInput['zone'],
+    floor: moving && floor !== null ? Number(floor) : null,
+    lift: moving && Number(floor) > 0 ? lift as boolean | null : null,
+  }
 }
 
 export function estimatePrice(input: EstimateInput) {
-  const service = input.service === 'unknown' ? null : pricing.services[input.service]
-  const included: readonly Extra[] = hasKey(pricing.included, input.service) ? pricing.included[input.service] : []
-  const extras = [...new Set(input.extras)].map(id => ({
-    id, ...pricing.extras[id], included: included.includes(id),
-  }))
-  const area = pricing.areas[input.area]
-  const travel = pricing.zones[input.zone].fee
-  const individual = !service?.fixedRange || area.percent === null || travel === null || input.condition !== 'known'
-    || extras.some(extra => !extra.included && extra.fee === null)
-  const labor = !individual && service && area.percent !== null ? Math.ceil(service.from * area.percent / 100) : null
-  const minimum = labor !== null && travel !== null
-    ? labor + travel + extras.reduce((total, extra) => total + (extra.included ? 0 : (extra.fee ?? 0)), 0)
-    : null
-  const maximum = minimum === null ? null : Math.ceil(minimum * pricing.upperPercent / (100 * pricing.upperStep)) * pricing.upperStep
-  return { version: pricing.version, starting: service?.from ?? null, labor, travel, extras, minimum, maximum, surcharges: pricing.surcharges }
+  const flow = input.service ? flows[input.service] : null
+  const fees = (Object.keys(items) as Item[]).flatMap(id => {
+    const amount = input.amounts[id] ?? 0
+    if (!amount) return []
+    const item = items[id]
+    const billed = 'block' in item ? Math.ceil(Math.round(amount * 100) / (item.block * 100)) : amount
+    return [{ id, label: item.label, quantity: amount, unit: item.unit, billed, billingUnit: unitLabel(id), unitNet: item.net, net: Math.round(billed * item.net), extra: Boolean((flow?.extras as readonly Item[] | undefined)?.includes(id)) }]
+  })
+  const material = input.amounts.fluidSurface ? Number(pricing.materialHandlingNet) : 0
+  const work = fees.filter(fee => !fee.extra).reduce((sum, fee) => sum + fee.net, 0)
+  const extras = fees.filter(fee => fee.extra).reduce((sum, fee) => sum + fee.net, material)
+  const floor = needsRemoval(input.amounts) && input.lift === false ? (input.floor ?? 0) * pricing.floorNet : 0
+  const travel = fees.length && hasKey(pricing.zones, input.zone) ? pricing.zones[input.zone].net : 0
+  const net = work + extras + floor + travel
+  const gross = grossPrice(net)
+  return { version: pricing.version, fees, material, work, extras, floor, travel, net, vatPercent: pricing.vatPercent, vat: gross - net, gross }
 }
-
-export function estimateSummary(result: ReturnType<typeof estimatePrice>) {
-  if (result.minimum !== null && result.maximum !== null) return `${formatFt(result.minimum)} – ${formatFt(result.maximum)}`
-  return result.starting === null ? 'Egyedi ajánlat' : `Egyedi ajánlat · ${formatFt(result.starting)}-tól`
+export type Estimate = ReturnType<typeof estimatePrice>
+export function lineDescription(line: Estimate['fees'][number]) {
+  const amount = `${formatQuantity(line.quantity)} ${line.unit}`
+  const block = line.billingUnit === line.unit ? '' : ` (${line.billed} megkezdett egység)`
+  return `${amount}${block} × ${formatFt(line.unitNet)}/${line.billingUnit} = ${formatFt(line.net)}`
 }

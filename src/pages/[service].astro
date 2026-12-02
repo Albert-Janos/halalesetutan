@@ -4,18 +4,17 @@ import Commercial from '../layouts/Commercial.astro'
 import CommercialPhoto from '../components/CommercialPhoto.astro'
 import { serviceEntries } from '../commercial'
 import { journeyLink, servicePaths } from '../routes'
-import { money, services, site } from '../site'
-import { pricing } from '../pricing.config'
+import { services, site } from '../site'
+import { flows, items } from '../pricing.config'
+import type { Item } from '../pricing.config'
+import UnitPrice from '../components/UnitPrice.astro'
 
 export function getStaticPaths() {
   return serviceEntries.map(page => ({ params: { service: page.href.slice(1, -1) }, props: { page } }))
 }
 const { page } = Astro.props
 const { id, title, description, href } = page
-const options = {
-  specialis: ['halaleset', 'specialis'],
-  hagyatek: ['hagyatek', 'teljes-koru'],
-} as const
+const options: readonly Item[] = id === 'specialis' ? [...flows.halaleset.work, ...flows.halaleset.extras] : flows.kiurites.work
 const quoteHref = journeyLink('/kapcsolat/', href, id)
 ---
 <Commercial {title} {description} service={id}>
@@ -47,13 +46,14 @@ const quoteHref = journeyLink('/kapcsolat/', href, id)
     )
     if (block === 'price') return (
       <section class="section landing-price"><div class="wrap split">
-        <div><h2>Mitől függ az ár?</h2><p>{page.price}</p></div>
-        <ul class="landing-price-detail">
-          {options[id].map(option => <li id={option === 'halaleset' || option === 'teljes-koru' ? option : undefined}>
-            <span>{services.find(item => item.id === option)?.title}</span>
-            <strong>{money(pricing.services[option].from)}</strong>
-            <a class="text-link" href={journeyLink('/arak/', href, option)}>Megnézem a kalkulátorban <ArrowRight size={17} /></a>
-          </li>)}
+        <div><h2>Mitől függ az ár?</h2><p>{page.price}</p>
+          <a class="text-link" href="/arak/#egysegarak">Teljes egységárlista</a>
+        </div>
+        <ul class="landing-price-detail" id={id === 'specialis' ? 'halaleset' : 'teljes-koru'}>
+          {options.map(item => <li><span>{items[item].label}</span><UnitPrice {item} /></li>)}
+          <li><a class="text-link" href={journeyLink('/arak/', href, id)}>Megnézem a kalkulátorban <ArrowRight size={17} /></a></li>
+          {id === 'specialis' && <li><a class="text-link" href={journeyLink('/arak/', href, 'kiurites')}>Haláleset utáni kiürítés kalkulálása</a></li>}
+          {id === 'hagyatek' && <li><a class="text-link" href={journeyLink('/arak/', href, 'teljes-koru')}>Takarítás és kiürítés együtt</a></li>}
         </ul>
       </div></section>
     )

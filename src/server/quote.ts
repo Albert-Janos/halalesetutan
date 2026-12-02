@@ -1,13 +1,15 @@
-import { quoteInterests } from '../site.ts'
-import type { QuoteInterest } from '../site.ts'
 import { pagePath } from '../routes.ts'
 import { hasKey, parseEstimate } from '../estimate.ts'
-import { urgencies } from '../pricing.config.ts'
+import { resolveService, urgencies } from '../pricing.config.ts'
 import type { EstimateInput, Urgency } from '../pricing.config.ts'
 
 export const turnstileAction = 'quote'
 export type Quote = {
+  kind: "service" | "callback"
   name: string
+  address: string
+  timing: string
+  step: number | null
   phone: string
   town: string
   email: string
@@ -17,7 +19,6 @@ export type Quote = {
   token: string
   sourcePath: string
   landingPath: string
-  interestService: QuoteInterest | null
 }
 
 export function normalizePhone(value: string) {
@@ -36,19 +37,29 @@ export function parseQuote(value: Record<string, unknown>): Quote | null {
     if ((multiline ? /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/ : /[\x00-\x1F\x7F]/).test(field)) return null
     return field.trim() || (optional ? '' : null)
   }
+  const kind = value.kind
+  if (kind !== 'service' && kind !== 'callback') return null
+  const callback = kind === 'callback'
   const name = clean('name', 100)
-  const town = clean('town', 100)
+  const town = callback ? '' : clean('town', 100)
+  const address = callback ? '' : clean('address', 200, true)
+  const timing = callback ? '' : clean('timing', 120, true)
   const phone = normalizePhone(clean('phone', 40) ?? '')
-  const email = clean('email', 254, true)
-  const note = clean('note', 800, true, true)
+  const email = callback ? '' : clean('email', 254)
+  const note = callback ? '' : clean('note', 800, true, true)
   const token = clean('token', 2048)
-  const estimate = value.estimate === null ? null : parseEstimate(value.estimate)
-  const urgency = estimate?.urgency ?? value.urgency
-  const landingPath = pagePath(value.landingPath ?? '/')
-  const sourcePath = pagePath(value.sourcePath ?? landingPath)
-  const interest = quoteInterests.find(service => service.id === value.interestService)?.id ?? null
-  if ((value.interestService != null && !interest) || !sourcePath || !landingPath || !name || !town || !phone || email === null || note === null || !token || value.privacy !== true
-    || (email && !/^[^\s@<>(),;:"\\]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/i.test(email))
-    || (value.estimate !== null && !estimate) || (urgency !== null && !hasKey(urgencies, urgency))) return null
-  return { name, town, phone, email, note, token, estimate, urgency, sourcePath, landingPath, interestService: estimate ? null : interest }
+  const interest = resolveService(value.interestService)
+  const estimate = value.estimate === null && callback
+    ? { service: interest, amounts: {}, zone: null, floor: null, lift: null }
+    : parseEstimate(value.estimate, callback)
+  const urgency = callback ? null : value.urgency
+  const step = value.step
+  const sourcePath = pagePath(value.sourcePath)
+  const landingPath = pagePath(value.landingPath)
+  if ((value.interestService != null && !interest) || !sourcePath || !landingPath || !name || town === null || !phone || email === null ||
+    note === null || address === null || timing === null || !token || !estimate || value.privacy !== true ||
+    (!callback && !/^[^\s@<>(),;:"\\]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/i.test(email)) ||
+    (urgency !== null && !hasKey(urgencies, urgency)) ||
+    (step !== null && (typeof step !== 'number' || !Number.isInteger(step) || step < 1 || step > 6))) return null
+  return { kind, name, town, address, timing, phone, email, note, token, estimate, urgency, sourcePath, landingPath, step }
 }

@@ -1,6 +1,6 @@
-import { estimatePrice, estimateSummary, formatFt } from '../estimate.ts'
-import { pricing, conditions, urgencies } from '../pricing.config.ts'
-import { quoteInterests, services, site } from '../site.ts'
+import { estimatePrice, formatFt, lineDescription, hasKey } from '../estimate.ts'
+import { flows, items, pricing, urgencies } from '../pricing.config.ts'
+import { site } from '../site.ts'
 import type { Quote } from './quote.ts'
 
 const escape = (value: string) => value.replace(/[&<>"']/g, char =>
@@ -18,46 +18,56 @@ function message(title: string, entries: Entry[], end = '') {
 export function quoteEmails(quote: Quote, id: string, received: Date, privacyVersion: string) {
   const input = quote.estimate
   const result = input && estimatePrice(input)
-  const summary = result ? estimateSummary(result) : 'A pontos ár személyes egyeztetés után adható meg.'
+  const service = input?.service ? flows[input.service].title : 'Nincs kiválasztva'
+  const callback = quote.kind === 'callback'
   const date = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' }).format(received)
-  const details: Entry[] = input && result ? [
-    { label: 'Szolgáltatás', value: services.find(service => service.id === input.service)?.title ?? 'Nem meghatározott' },
-    { label: 'Érintett terület', value: pricing.areas[input.area].label },
-    { label: 'Szennyezettség', value: conditions[input.condition] },
-    { label: 'Kiszállási zóna', value: pricing.zones[input.zone].label },
-    { label: 'Kiegészítők', value: result.extras.map(extra => extra.label + (extra.included ? ' (az alapcsomag része)' : '')).join(', ') || 'Nincs' },
-    { label: 'Becsült munkadíj', value: result.labor === null ? 'Egyedi egyeztetés' : formatFt(result.labor) },
-    { label: 'Kiszállási díj', value: result.travel === null ? 'Egyedi egyeztetés' : formatFt(result.travel) },
-    { label: 'Árszabály verziója', value: result.version },
-  ] : []
-  const urgent = quote.urgency === 'urgent' || quote.urgency === 'today'
+  const row = (label: string, value: string): Entry => ({ label, value })
+  const contact: Entry[] = [
+    row('Név', quote.name),
+    { label: 'Telefonszám', value: quote.phone, tel: quote.phone },
+    ...(quote.email ? [row('E-mail', quote.email)] : []),
+    ...(quote.town ? [row('Település', quote.town)] : []),
+    ...(quote.address ? [row('Pontos cím', quote.address)] : []),
+  ]
+  const details = [
+    row('Szolgáltatás', service),
+    ...(result?.fees.map(fee => row(fee.label, lineDescription(fee))) ?? []),
+    ...(!callback || result?.fees.length ? [
+      row('Emelet', input?.floor === null || input?.floor === undefined ? 'Nem alkalmazandó vagy nincs megadva' : String(input.floor)),
+      row('Használható lift', input?.lift == null ? 'Nem alkalmazandó vagy nincs megadva' : input.lift ? 'Igen' : 'Nem'),
+      row('Kiszállási terület', hasKey(pricing.zones, input?.zone) ? pricing.zones[input.zone].label : input?.zone === 'outside' ? '100 km-en kívül' : 'Nincs megadva'),
+      row('Kiegészítők', result?.fees.filter(fee => fee.extra).map(fee => items[fee.id].label).join(', ') || 'Nincs'),
+      ...(result?.material ? [row('Munkavégzési segédanyagok kezelése', formatFt(result.material))] : []),
+      row('Nettó munkadíj', formatFt(result?.work ?? 0)),
+      row('Nettó kiegészítők', formatFt(result?.extras ?? 0)),
+      row('Nettó emeleti felár', formatFt(result?.floor ?? 0)),
+      row('Nettó kiszállás', formatFt(result?.travel ?? 0)),
+      row(callback ? 'Részleges nettó összeg' : 'Nettó összesen', formatFt(result?.net ?? 0)),
+      row(`ÁFA (${pricing.vatPercent}%)`, formatFt(result?.vat ?? 0)),
+      row(callback ? 'Részleges bruttó összeg' : 'Bruttó becsült végösszeg', formatFt(result?.gross ?? 0)),
+    ] : []),
+    row('Árkonfiguráció verziója', pricing.version),
+  ]
+  const title = callback ? 'Új visszahíváskérés' : 'Új szolgáltatási igény'
   const business = {
-    subject: `${urgent ? 'SÜRGŐS – Új ajánlatkérés' : 'Új ajánlatkérés – Haláleset Után'} – ${quote.town}`,
-    ...message('Új ajánlatkérés', [
-      { label: 'Azonosító', value: id },
-      { label: 'Beérkezés (budapesti idő)', value: date },
-      { label: 'Név', value: quote.name },
-      { label: 'Telefonszám', value: quote.phone, tel: quote.phone },
-      { label: 'E-mail', value: quote.email || 'Nincs megadva' },
-      { label: 'Település', value: quote.town },
-      { label: 'Munkavégzési igény', value: quote.urgency ? urgencies[quote.urgency] : 'Nincs megadva' },
-      ...details,
-      ...(!input && quote.interestService ? [{ label: 'Szolgáltatás', value: quoteInterests.find(service => service.id === quote.interestService)!.title }] : []),
-      { label: 'Előzetes becslés', value: summary },
-      { label: 'Megjegyzés', value: quote.note || 'Nincs' },
-      { label: 'Forrásoldal', value: quote.sourcePath },
-      { label: 'Beküldési oldal', value: quote.landingPath },
-      { label: 'Beküldési mód', value: input ? 'Árkalkulátor' : 'Önálló űrlap' },
-      { label: 'Megismert adatkezelési tájékoztató', value: privacyVersion },
+    subject: callback ? title + (input?.service ? ` – ${service}` : '') : `${title} – ${service} – ${quote.town}`,
+    ...message(title, [
+      row('Kalkuláció azonosítója', id), row('Beérkezés (budapesti idő)', date), ...contact, ...details,
+      ...(quote.step ? [row('Kalkuláció lépése', String(quote.step))] : []),
+      ...(quote.urgency ? [row('Sürgősség', urgencies[quote.urgency])] : []),
+      ...(quote.timing ? [row('Kívánt időpont', quote.timing)] : []),
+      ...(quote.note ? [row('Megjegyzés', quote.note)] : []),
+      row('Forrásoldal', quote.sourcePath), row('Beküldési oldal', quote.landingPath),
+      row('Megismert adatkezelési tájékoztató', privacyVersion),
     ]),
   }
   const customer = {
-    subject: 'Beérkezett az ajánlatkérése – Haláleset Után',
-    ...message('Beérkezett az ajánlatkérése', [
-      { label: 'Azonosító', value: id },
-      { label: 'Előzetes becslés', value: summary },
+    subject: 'Beérkezett a szolgáltatási igénye – Haláleset Után',
+    ...message('Köszönjük megkeresését!', [
+      row('Kalkuláció azonosítója', id), ...contact, ...details,
       { label: 'Telefon 0–24 órában', value: site.phone, tel: site.tel.slice(4) },
-    ], 'A pontos költségről és a munkavégzés lehetőségéről személyes egyeztetés során adunk tájékoztatást.'),
+      row('Weboldal', 'https://halaleset-utan.hu'),
+    ], 'Munkatársunk felveszi Önnel a kapcsolatot a részletek, a végleges ár és az időpont egyeztetéséhez.'),
   }
   return { business, customer }
 }

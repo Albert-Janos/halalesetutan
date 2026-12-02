@@ -35,15 +35,15 @@ const nav = [['Árak', '/arak/'], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tu
 <script>
   import { wireMeasurement } from '../client/measurement'
   wireMeasurement()
-  import { journeyLink, pagePath, servicePaths } from '../routes'
-  import type { LandingService } from '../routes'
+  import { resolveService } from '../pricing.config'
+  import { journeyLink, pagePath } from '../routes'
 
   const link = document.querySelector<HTMLAnchorElement>('[data-carry-journey]')
   if (link) {
     const query = new URLSearchParams(location.search)
     const source = pagePath(query.get('from')) ?? '/arak/'
     const selection = query.get('service')
-    const service = selection && Object.hasOwn(servicePaths, selection) ? selection as LandingService : undefined
+    const service = resolveService(selection) ?? undefined
     link.href = journeyLink('/kapcsolat/', source, service)
   }
 </script>

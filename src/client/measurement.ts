@@ -1,8 +1,9 @@
-type EventName = 'phone_click' | 'email_click' | 'calculator_start' | 'calculator_complete' | 'quote_start' | 'quote_accepted'
+type EventName = 'phone_click' | 'email_click' | 'calculator_start' | 'calculator_service_selected' | 'calculator_completed' | 'service_request_started' | 'service_request_success' | 'callback_request_started' | 'callback_request_success'
 type Tag = (...args: unknown[]) => void
 const config = {
   ga: import.meta.env.PUBLIC_GA4_ID as string | undefined,
   ads: import.meta.env.PUBLIC_GOOGLE_ADS_ID as string | undefined,
+  callback: import.meta.env.PUBLIC_GOOGLE_ADS_CALLBACK_LABEL as string | undefined,
   lead: import.meta.env.PUBLIC_GOOGLE_ADS_QUOTE_LABEL as string | undefined,
 }
 const ga = /^G-[A-Z0-9]+$/.test(config.ga ?? '') ? config.ga : undefined
@@ -20,8 +21,9 @@ export function measure(event: EventName) {
   if (!allowed || !tag) return
   const page = { page_location: location.origin + location.pathname, page_referrer: '' }
   if (ga) tag('event', event, { ...page, send_to: ga })
-  if (ads && event === 'quote_accepted' && /^[A-Za-z0-9_-]+$/.test(config.lead ?? '')) {
-    tag('event', 'conversion', { ...page, send_to: ads + '/' + config.lead })
+  const label = event === 'service_request_success' ? config.lead : event === 'callback_request_success' ? config.callback : undefined
+  if (ads && label && /^[A-Za-z0-9_-]+$/.test(label)) {
+    tag('event', 'conversion', { ...page, send_to: ads + '/' + label })
   }
 }
 

@@ -1,28 +1,39 @@
 ---
-import { ArrowDown, ArrowRight } from '@lucide/astro'
+import { ArrowDown } from '@lucide/astro'
 import Commercial from '../layouts/Commercial.astro'
 import PricePreview from '../components/PricePreview.astro'
-import { services, money } from '../site'
-import { pricing } from '../pricing.config'
-import { servicePaths } from '../routes'
+import UnitTable from '../components/UnitTable.astro'
+import { items, pricing, removal } from '../pricing.config'
+import type { Item } from '../pricing.config'
+import { unitLabel } from '../estimate'
+const rows = (ids: readonly Item[]) => ids.map(id => ({ ...items[id], unit: unitLabel(id) }))
+const otherFees = [
+  ...Object.values(pricing.zones).map(zone => ({ ...zone, unit: 'munka' })),
+  { label: 'Emeleti felár lehordásnál, használható lift hiányában', net: pricing.floorNet, unit: 'emelet' },
+  ...(pricing.materialHandlingNet ? [{ label: 'Munkavégzési segédanyagok kezelése', net: pricing.materialHandlingNet, unit: 'munka' }] : []),
+]
 ---
-<Commercial title="Induló árak és online árkalkulátor" description="Nézze meg a speciális takarítás, fertőtlenítés és kiürítés induló árait, vagy kérjen személyes adatok nélküli előzetes becslést.">
+<Commercial title="Egységárak és online árkalkulátor" description="Nettó és bruttó egységárak takarításra, fertőtlenítésre és kiürítésre. Számoljon tételes becslést személyes adatok nélkül.">
   <section class="landing-hero"><div class="wrap landing-intro">
     <h1>Árak és online árkalkulátor</h1>
-    <p class="lead">Nézze meg az induló árakat, vagy számoljon előzetes ársávot a munka és a kiszállási zóna alapján.</p>
+    <p class="lead">Nézze meg az egységárakat, majd számoljon tételes becslést a tényleges munkamennyiség alapján.</p>
     <a class="button" href="#kalkulator">Ugrás a kalkulátorhoz <ArrowDown size={18} /></a>
   </div></section>
-  <section class="section wrap">
-    <div class="landing-scope">
-      <div><h2>Szolgáltatások induló árai</h2><p>A pontos ajánlat felmérés után készül. Éjszakára, hétvégére és ünnepnapra nincs felár.</p></div>
-      <dl class="price-directory">{services.map(service => {
-        const price = pricing.services[service.id].from
-        return <div><dt><a href={servicePaths[service.id]}>{service.title} <ArrowRight size={15} /></a></dt><dd>{price === null ? 'Egyedi ajánlat' : money(price)}</dd></div>
-      })}</dl>
-    </div>
+  <section class="section wrap" id="egysegarak">
+    <h2>Nyilvános egységárak</h2>
+    <ul class="price-facts">
+      <li>Nincs minimum munkadíj.</li><li>Nincs éjszakai felár.</li><li>Budapesten ingyenes kiszállás.</li>
+      <li>Személyes adatok nélküli árkalkuláció.</li><li>Átlátható, tételes árképzés.</li>
+    </ul>
+    <p>A bruttó árak {pricing.vatPercent}% ÁFÁ-t tartalmaznak. A kiszállást munkánként egyszer számítjuk fel.</p>
+    <UnitTable title="Kiürítés és elszállítás" rows={rows(removal)} />
+    <UnitTable title="Takarítás, fertőtlenítés és szagtalanítás" rows={rows(['surface', 'fluidSurface', 'ozone', 'ulv'])} />
+    <UnitTable title="Kiszállás és egyéb díjak" rows={otherFees} />
+    <p>Az emeleti felár csak lehordással járó munkánál, használható lift hiányában számítandó fel, munkánként egyszer. A 100 km-en kívüli munkákról egyeztessen telefonon.</p>
+    <a class="button outline" href="#kalkulator">Kiszámolom a várható költséget <ArrowDown size={18} /></a>
   </section>
   <section class="section pale" id="kalkulator"><div class="wrap split calculator">
-    <div><h2>Számoljon a saját helyzetével</h2><p>Adja meg az érintett területet, a kiszállási zónát és a szükséges munkát. A becslés megtekintéséhez nem kell elérhetőséget megadnia.</p></div>
+    <div><h2>Számoljon a saját helyzetével</h2><p>Válasszon szolgáltatást, majd adja meg a szükséges mennyiségeket. A tételes becslést elérhetőség megadása nélkül is megtekintheti.</p></div>
     <PricePreview prefill />
   </div></section>
 </Commercial>

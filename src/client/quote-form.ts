@@ -1,5 +1,6 @@
 import { measure } from './measurement.ts'
-import { quoteInterests } from '../site.ts'
+import { flows, resolveService } from '../pricing.config.ts'
+import type { Estimate } from '../estimate.ts'
 import { pagePath } from '../routes.ts'
 import type { EstimateInput } from '../pricing.config.ts'
 
@@ -54,40 +55,51 @@ async function challenge(container: HTMLElement, key: string) {
   }
 }
 
-export function wireQuoteForm(form: HTMLFormElement, estimate: () => EstimateInput | null = () => null) {
+type Context = {
+  estimate?: EstimateInput
+  approved?: Estimate
+  step?: number
+}
+
+export function wireQuoteForm(form: HTMLFormElement, context: () => Context = () => ({}), refresh?: (estimate: Estimate, message: string) => void) {
   const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!
   const feedback = form.querySelector<HTMLElement>('.quote-feedback')!
   const status = feedback.querySelector<HTMLElement>('[role="status"]')!
   const key = form.dataset.sitekey
-  const interest = form.dataset.quote === 'standalone'
-    ? quoteInterests.find(service => service.id === new URLSearchParams(location.search).get('service'))
-    : undefined
+  const service = form.dataset.kind === 'service'
+  const interest = resolveService(new URLSearchParams(location.search).get('service'))
   const interestLabel = form.querySelector<HTMLElement>('[data-interest]')
   if (interest && interestLabel) {
-    interestLabel.textContent = interest.title
+    interestLabel.textContent = flows[interest].title
     interestLabel.hidden = false
   }
   if (key) button.disabled = false
   let busy = false
   let accepted = false
-
+  const label = button.textContent
   const announce = (message: string) => {
     feedback.hidden = false
     status.textContent = message
   }
+  const started = () => measure(service ? 'service_request_started' : 'callback_request_started')
+  if (form.hasAttribute('data-standalone')) form.addEventListener('input', started, { once: true })
 
-  form.addEventListener('input', () => measure('quote_start'), { once: true })
   form.addEventListener('submit', async event => {
     event.preventDefault()
     if (!key || busy || accepted || !form.reportValidity()) return
     const values = new FormData(form)
     const landingPath = pagePath(location.pathname.endsWith('/') ? location.pathname : location.pathname + '/') ?? '/'
     const sourcePath = pagePath(new URLSearchParams(location.search).get('from')) ?? landingPath
+    const { estimate, approved, step } = context()
+    if (service && (!estimate || !approved)) return
     const input = {
-      sourcePath, landingPath, interestService: interest?.id ?? null,
+      kind: service ? 'service' : 'callback',
+      sourcePath, landingPath, interestService: estimate ? null : interest, step: step ?? null,
       name: values.get('name'), phone: values.get('phone'), town: values.get('town'),
-      email: values.get('email'), note: values.get('note'), website: values.get('website'),
-      privacy: values.has('privacy'), urgency: values.get('urgency') || null, estimate: estimate(),
+      email: values.get('email'), address: values.get('address'), timing: values.get('timing'),
+      note: values.get('note'), website: values.get('website'), privacy: values.has('privacy'),
+      urgency: values.get('urgency') || null, estimate: estimate ?? null,
+      priceVersion: approved?.version, approvedGross: approved?.gross,
     }
     busy = true
     button.disabled = true
@@ -105,20 +117,27 @@ export function wireQuoteForm(form: HTMLFormElement, estimate: () => EstimateInp
         body: JSON.stringify({ ...input, token }), signal: AbortSignal.timeout(25000),
       })
       const data = await response.json()
+      if (response.status === 409 && data.estimate && refresh) {
+        refresh(data.estimate, data.message)
+        return
+      }
       if (response.status !== 201 || typeof data.id !== 'string' || !data.id) {
         announce(typeof data.message === 'string' ? data.message : 'A beérkezést nem tudtuk megerősíteni. Kérjük, hívjon bennünket.')
         return
       }
       accepted = true
-      measure('quote_accepted')
+      measure(service ? 'service_request_success' : 'callback_request_success')
       form.reset()
-      announce(`Beérkezett az ajánlatkérése. Azonosító: ${data.id}.${data.confirmation === 'failed' ? ' A visszaigazoló e-mailt nem sikerült elküldeni.' : ''}`)
+      const success = service
+        ? 'Köszönjük megkeresését! Szolgáltatási igényét megkaptuk. Munkatársunk hamarosan felveszi Önnel a kapcsolatot a részletek egyeztetéséhez.'
+        : 'Köszönjük! Visszahívási igényét megkaptuk. Munkatársunk jelentkezik a megadott telefonszámon.'
+      announce(success + (data.confirmation === 'failed' ? ' A visszaigazoló e-mailt nem sikerült elküldeni.' : ''))
     } catch {
       announce('A beérkezést nem tudtuk megerősíteni. Kérjük, hívjon bennünket.')
     } finally {
       busy = false
       button.disabled = accepted
-      button.textContent = accepted ? 'Ajánlatkérés beérkezett' : 'Ajánlatkérés küldése'
+      button.textContent = accepted ? 'Az igény beérkezett' : label
     }
   })
 }

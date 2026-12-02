@@ -1,6 +1,6 @@
 # Designrendszer
 
-A vizuális irány világos, egészségügyi jellegű felületeket használ, egyértelmű telefonos ügyfélúttal és korán megjelenő induló árakkal. A főoldal a képes szolgáltatáskártyákat osztott szerkesztőségi blokkokkal, idővonallal és sötétkék kapcsolati sávokkal váltja.
+A vizuális irány világos, egészségügyi jellegű felületeket használ, egyértelmű telefonos ügyfélúttal és korán megjelenő egységárakkal. A főoldal a képes szolgáltatáskártyákat osztott szerkesztőségi blokkokkal, idővonallal és sötétkék kapcsolati sávokkal váltja.
 
 | Token | Érték | Alkalmazás |
 |---|---|---|
