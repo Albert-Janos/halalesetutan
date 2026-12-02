@@ -7,7 +7,7 @@ import QuoteForm from './QuoteForm.astro'
 const stepLabels = ['Munka', 'Becsült ár', 'Ajánlatkérés']
 ---
 
-<div class="panel price-preview" id="price-preview">
+<div class="panel price-preview" id="price-preview" data-prefill={Astro.props.prefill ? "true" : undefined}>
   <ol class="price-steps" aria-label="Az árkalkulátor lépései">
     {stepLabels.map((label, index) => <li><span>{index + 1}</span>{label}</li>)}
   </ol>
@@ -129,6 +129,11 @@ const stepLabels = ['Munka', 'Becsült ár', 'Ajánlatkérés']
     }
 
     preview.querySelectorAll('[name="price-service"]').forEach(option => option.addEventListener('change', () => { firstNext.disabled = !selectedService() }))
+    if (preview.hasAttribute('data-prefill')) {
+      const service = new URLSearchParams(location.search).get('service')
+      const option = [...preview.querySelectorAll<HTMLInputElement>('[name="price-service"]')].find(item => item.value === service)
+      if (option) option.checked = true
+    }
     firstNext.disabled = !selectedService()
     firstNext.addEventListener('click', () => show(0, 1))
     preview.querySelector('[data-service]')?.addEventListener('click', () => show(0))

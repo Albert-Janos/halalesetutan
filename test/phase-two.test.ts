@@ -152,7 +152,7 @@ test('standalone request without email only sends the business message', async t
   assert.equal(f.mail.length, 1)
   assert.equal(f.mail[0].payload.reply_to, undefined)
   assert.equal(f.mail[0].payload.subject, 'Új ajánlatkérés – Haláleset Után – Budapest')
-  assert.match(f.mail[0].payload.text, /önálló űrlap/)
+  assert.match(f.mail[0].payload.text, /Önálló űrlap/)
 })
 
 test('malformed, honeypot, injection, consent, phone and missing config fail closed', async t => {
@@ -215,4 +215,16 @@ test('rejected or ambiguous business delivery never succeeds, confirmation failu
   assert.equal((await response.json()).confirmation, 'failed')
   assert.equal((await f.submit()).status, 409)
   assert.equal(f.mail.length, 2)
+})
+
+test('commercial source and submission path are distinct and allowlisted', async t => {
+  const f = fixture()
+  t.after(() => f.db.close())
+  assert.equal((await f.submit({ ...quote, sourcePath: 'https://other.example/?phone=123' })).status, 400)
+  const response = await f.submit({ ...quote, estimate: null, interestService: 'hagyatek', sourcePath: '/hagyatekkiurites/', landingPath: '/kapcsolat/' })
+  assert.equal(response.status, 201)
+  assert.match(f.mail[0].payload.text, /Forrásoldal: \/hagyatekkiurites\//)
+  assert.match(f.mail[0].payload.text, /Beküldési oldal: \/kapcsolat\//)
+  assert.match(f.mail[0].payload.text, /Szolgáltatás: Hagyatékkiürítés/)
+  assert.equal((await f.submit({ ...quote, estimate: null, interestService: 'hagyatek', sourcePath: '/arak/', landingPath: '/kapcsolat/' })).status, 409)
 })

@@ -1,0 +1,61 @@
+---
+import { MapPin, Clock3, Moon, Menu, ChevronDown, Phone } from '@lucide/astro'
+import { site, services } from '../site'
+import { servicePaths } from '../routes'
+
+const { pricingHref = '/arak/' } = Astro.props
+const nav = [['Árak', pricingHref], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tudnivalok'], ['Kapcsolat', '/kapcsolat/']]
+---
+    <a class="skip" href="#tartalom">Ugrás a tartalomra</a>
+    <div class="topbar"><div class="wrap top-items">
+      <span><MapPin size={15} />{site.area}</span>
+      <span><Clock3 size={15} />0–24 órás elérhetőség</span>
+      <span><Moon size={15} />Éjszakai felár nélkül</span>
+    </div></div>
+    <header class="header">
+      <div class="wrap nav-row">
+        <a class="brand" href="/"><img src="/logos/pajzs.svg" width="43" height="43" alt="" /><span>HALÁLESET<span>UTÁN</span></span></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><Menu size={23} /><span>Menü</span></button>
+        <nav id="primary-nav" aria-label="Fő navigáció">
+          <a href="/">Főoldal</a>
+          <details class="nav-services"><summary>Szolgáltatások <ChevronDown size={15} /></summary>
+            <div class="dropdown">
+              <a href="/#szolgaltatasok">Összes szolgáltatás</a>
+              {services.map(service => <a href={servicePaths[service.id]}>{service.title}</a>)}
+            </div>
+          </details>
+          {nav.map(([label, href]) => <a href={href}>{label}</a>)}
+        </nav>
+        <a class="button nav-phone" href={site.tel}><Phone size={17} />{site.phone}</a>
+      </div>
+    </header>
+
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')
+  const nav = document.querySelector('#primary-nav')
+  const services = document.querySelector<HTMLDetailsElement>('.nav-services')
+  const closeMenu = () => {
+    toggle?.setAttribute('aria-expanded', 'false')
+    if (services) services.open = false
+  }
+  toggle?.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true'
+    if (isOpen) closeMenu()
+    else toggle.setAttribute('aria-expanded', 'true')
+  })
+  nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu))
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return
+    if (services?.open) {
+      services.open = false
+      services.querySelector('summary')?.focus()
+    } else if (toggle?.getAttribute('aria-expanded') === 'true') {
+      closeMenu()
+      toggle.focus()
+    }
+  })
+  document.addEventListener('click', event => {
+    if (event.target instanceof Node && !event.target.parentElement?.closest('.header')) closeMenu()
+  })
+</script>

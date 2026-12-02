@@ -1,0 +1,28 @@
+---
+import { ArrowDown, ArrowRight } from '@lucide/astro'
+import Commercial from '../layouts/Commercial.astro'
+import PricePreview from '../components/PricePreview.astro'
+import { services, money } from '../site'
+import { pricing } from '../pricing.config'
+import { servicePaths } from '../routes'
+---
+<Commercial title="Induló árak és online árkalkulátor" description="Nézze meg a speciális takarítás, fertőtlenítés és kiürítés induló árait, vagy kérjen személyes adatok nélküli előzetes becslést.">
+  <section class="landing-hero"><div class="wrap landing-intro">
+    <h1>Árak és online árkalkulátor</h1>
+    <p class="lead">Nézze meg az induló árakat, vagy számoljon előzetes ársávot a munka és a kiszállási zóna alapján.</p>
+    <a class="button" href="#kalkulator">Ugrás a kalkulátorhoz <ArrowDown size={18} /></a>
+  </div></section>
+  <section class="section wrap">
+    <div class="landing-scope">
+      <div><h2>Szolgáltatások induló árai</h2><p>A pontos ajánlat felmérés után készül. Éjszakára, hétvégére és ünnepnapra nincs felár.</p></div>
+      <dl class="price-directory">{services.map(service => {
+        const price = pricing.services[service.id].from
+        return <div><dt><a href={servicePaths[service.id]}>{service.title} <ArrowRight size={15} /></a></dt><dd>{price === null ? 'Egyedi ajánlat' : money(price)}</dd></div>
+      })}</dl>
+    </div>
+  </section>
+  <section class="section pale" id="kalkulator"><div class="wrap split calculator">
+    <div><h2>Számoljon a saját helyzetével</h2><p>Adja meg az érintett területet, a kiszállási zónát és a szükséges munkát. A becslés megtekintéséhez nem kell elérhetőséget megadnia.</p></div>
+    <PricePreview prefill />
+  </div></section>
+</Commercial>

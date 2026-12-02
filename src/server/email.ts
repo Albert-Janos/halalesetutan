@@ -42,9 +42,12 @@ export function quoteEmails(quote: Quote, id: string, received: Date, privacyVer
       { label: 'Település', value: quote.town },
       { label: 'Munkavégzési igény', value: quote.urgency ? urgencies[quote.urgency] : 'Nincs megadva' },
       ...details,
+      ...(!input && quote.interestService ? [{ label: 'Szolgáltatás', value: services.find(service => service.id === quote.interestService)!.title }] : []),
       { label: 'Előzetes becslés', value: summary },
       { label: 'Megjegyzés', value: quote.note || 'Nincs' },
-      { label: 'Forrás', value: input ? 'Főoldal / árkalkulátor' : 'Főoldal / önálló űrlap' },
+      { label: 'Forrásoldal', value: quote.sourcePath },
+      { label: 'Beküldési oldal', value: quote.landingPath },
+      { label: 'Beküldési mód', value: input ? 'Árkalkulátor' : 'Önálló űrlap' },
       { label: 'Megismert adatkezelési tájékoztató', value: privacyVersion },
     ]),
   }

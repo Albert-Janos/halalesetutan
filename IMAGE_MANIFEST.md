@@ -1,32 +1,22 @@
-# Képmanifest
+# Képigény oldalanként
 
-A végleges állományok saját fotók, visszafogott természetes fénnyel és ügyféladatok nélkül. A jelenlegi hero-, szolgáltatás- és lakószobaképek előnézeti illusztrációk. A csapat és a jármű helyén jelölt képhely van. Az altjavaslatokat a végleges képek tartalmával egyeztetni kell.
+A végleges fotók megrendelői anyagok. Az előnézet jelenlegi illusztrációi felirattal vannak jelölve. A fájlnevek javaslatok. A valódi fotó alt szövege a képen látható tartalomhoz igazítandó.
 
-| Azonosító | WebP-fájlnév | Arány | Felhasználás | Kivágás | Mobil | Altjavaslat | Képméretek (px) | Forrás |
-|---|---|---|---|---|---|---|---|---|
-| HERO-01 | hero-01.webp | 3:2 | Főoldali hero | A felszerelés és az ajtó középen, vágás jobbról és balról | 3:2 arányban, a fő motívum megtartásával | Szakmai csapat felszereléssel | 480×320, 900×600, 1440×960 | Saját fotó |
-| HERO-02 | hero-02.webp | 3:2 | Hero választható alternatívája | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Szakember érkezése a helyszínre | 480×320, 900×600, 1440×960 | Saját fotó |
-| TEAM-01 | team-01.webp | 3:2 | Csapatbemutatás | Arcok a belső 70%-ban, a széleken ráhagyás | 3:2 arányban, a fő motívum megtartásával | Saját csapat csoportképe | 480×320, 900×600, 1440×960 | Saját fotó |
-| ABOUT-01 | about-01.webp | 4:5 | Rólunk oldal | Arc a felső harmadban, középre zárt portré | 4:5 arányban, a fő motívum megtartásával | Saját szakmai portré | 480×600, 800×1000 | Saját fotó |
-| CAR-01 | car-01.webp | 3:2 | Diszkréció és távoli ügyintézés | Jármű középen, a rendszám ne legyen olvasható | 3:2 arányban, a fő motívum megtartásával | Jelöletlen furgon | 480×320, 900×600, 1440×960 | Saját fotó |
-| CAR-02 | car-02.webp | 3:2 | Szállítási háttér | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Furgon berendezett raktere | 480×320, 900×600, 1440×960 | Saját fotó |
-| CLEAN-01 | clean-01.webp | 3:2 | Haláleset utáni takarítás kártya | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Padló speciális tisztítása | 480×320, 900×600, 1440×960 | Saját fotó |
-| CLEAN-02 | clean-02.webp | 3:2 | Takarítási szolgáltatás részletei | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Felületek tisztítása | 480×320, 900×600, 1440×960 | Saját fotó |
-| CLEAN-03 | clean-03.webp | 3:2 | Technológiák | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Ipari gépes takarítás | 480×320, 900×600, 1440×960 | Saját fotó |
-| SPECIAL-01 | special-01.webp | 3:2 | Összetett takarítás kártya | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Védőruhás munkatárs | 480×320, 900×600, 1440×960 | Saját fotó |
-| SPECIAL-02 | special-02.webp | 3:2 | Összetett takarítás részletei | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Speciális munkafolyamat | 480×320, 900×600, 1440×960 | Saját fotó |
-| DISINF-01 | disinf-01.webp | 3:2 | Fertőtlenítés kártya | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Felületfertőtlenítés | 480×320, 900×600, 1440×960 | Saját fotó |
-| ULV-01 | ulv-01.webp | 3:2 | Technológiai részletek | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | ULV-berendezés | 480×320, 900×600, 1440×960 | Saját fotó |
-| ULV-02 | ulv-02.webp | 3:2 | Technológiai részletek | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | ULV-technológia alkalmazása | 480×320, 900×600, 1440×960 | Saját fotó |
-| OZONE-01 | ozone-01.webp | 3:2 | Szagtalanítás kártya | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Ózongenerátor | 480×320, 900×600, 1440×960 | Saját fotó |
-| EQUIP-01 | equip-01.webp | 3:2 | Géppark | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Géppark és felszerelés | 480×320, 900×600, 1440×960 | Saját fotó |
-| PPE-01 | ppe-01.webp | 3:2 | Géppark és védelem | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Egyéni védőfelszerelések | 480×320, 900×600, 1440×960 | Saját fotó |
-| ESTATE-01 | estate-01.webp | 3:2 | Hagyatékkiürítés kártya | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Személyes tárgyak válogatása | 480×320, 900×600, 1440×960 | Saját fotó |
-| ESTATE-02 | estate-02.webp | 3:2 | Kiürítés részletei | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Dobozolás | 480×320, 900×600, 1440×960 | Saját fotó |
-| ESTATE-03 | estate-03.webp | 3:2 | Szállítás részletei | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Bútorok elszállítása | 480×320, 900×600, 1440×960 | Saját fotó |
-| ESTATE-04 | estate-04.webp | 3:2 | Kiürítés részletei | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Lakáskiürítési munkafolyamat | 480×320, 900×600, 1440×960 | Saját fotó |
-| RESULT-01 | result-01.webp | 3:2 | Empátiablokk alternatívája | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Megtisztított hálószoba | 480×320, 900×600, 1440×960 | Saját fotó |
-| RESULT-02 | result-02.webp | 3:2 | Empátiablokk | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Megtisztított nappali | 480×320, 900×600, 1440×960 | Saját fotó |
-| RESULT-03 | result-03.webp | 3:2 | Teljes körű csomag kártya | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Kiürített ingatlan | 480×320, 900×600, 1440×960 | Saját fotó |
-| KEY-01 | key-01.webp | 3:2 | Távoli ügyintézés részletei | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Kulcsátadás | 480×320, 900×600, 1440×960 | Saját fotó |
-| CONTACT-01 | contact-01.webp | 3:2 | Kapcsolat | Fő motívum középen, széleken ráhagyással | 3:2 arányban, a fő motívum megtartásával | Emberi telefonos ügyintézés | 480×320, 900×600, 1440×960 | Saját fotó |
+| Oldal | Képazonosító és fájl | Tartalom | Arány és mobilkivágás | Desktop / mobil szélesség |
+|---|---|---|---|---|
+| Főoldal | HOME-HERO-01 · `home-hero-01.webp` | Saját munkatársak felszereléssel, rendezett előtérben | 3:2, a szereplők és a felszerelés középen | 1440 / 720 px |
+| Főoldal | HOME-OFFERS-01–06 · `home-offer-01.webp`–`home-offer-06.webp` | Sorrendben padlótisztítás, felületkezelés, védőfelszerelés, szagtalanító készülék, válogatás, kiürített ingatlan | Egyenként 3:2, középre zárt főmotívum | 900 / 600 px |
+| Főoldal | HOME-ROOM-01 · `home-room-01.webp` | Tiszta lakószoba természetes fénnyel | 3:2 | 1200 / 720 px |
+| Főoldal | HOME-TEAM-01 · `home-team-01.webp` | Saját csapat csoportképe a munkára előkészített eszközökkel | 3:2, arcok a középső 70%-ban | 1200 / 720 px |
+| Főoldal | HOME-VAN-01 · `home-van-01.webp` | Jelöletlen saját jármű, azonosító részletek takarva | 3:2, teljes jármű a képen | 1200 / 720 px |
+| Főoldal | HOME-EQUIP-01 · `home-equip-01.webp` | Saját ipari gép és védőfelszerelés munka előtt | 3:2, az eszközök középen | 1200 / 720 px |
+| Árak | – | Árlista és kalkulátor, fotóhely nélkül | – | – |
+| Haláleset utáni speciális takarítás | SPECIAL-HERO-01 · `special-hero-01.webp` | Előkészített saját védőfelszerelés és zárt szállítótáska, érintett felületek mutatása nélkül | 3:2, a főmotívum a kép középső sávjában | 1440 / 720 px |
+| Fertőtlenítés és szagtalanítás | TREAT-HERO-01 · `treat-hero-01.webp` | Kesztyűs kéz mosható munkafelületet tisztít | 3:2, kendő és kéz középen | 1200 / 720 px |
+| Fertőtlenítés és szagtalanítás | TREAT-ODOR-01 · `treat-odor-01.webp` | Saját szagtalanító berendezés előkészítve, üres helyiségben | 3:2, a készülék teljesen látható | 1200 / 720 px |
+| Hagyatékkiürítés | ESTATE-HERO-01 · `estate-hero-01.webp` | Válogatás és dobozolás azonosítható iratok és ügyféladatok nélkül | 3:2, doboz és válogató kéz középen | 1200 / 720 px |
+| Rólunk | ABOUT-TEAM-01 · `about-team-01.webp` | Saját csapat felkészülés közben | 3:2, mobilon a főszereplők középen | 1200 / 720 px |
+| Rólunk | ABOUT-VAN-01 · `about-van-01.webp` | Jelöletlen jármű oldalnézetből, semleges környezetben | 3:2, teljes jármű a képen | 1200 / 720 px |
+| Kapcsolat és ajánlatkérés | CONTACT-MAP-01 · `terulet.svg` | Meglévő tájékoztató Budapest-térkép | 650×380 SVG, teljes képkivágás | SVG |
+
+Az anyag legyen dokumentarista, visszafogott és ügyfélazonosítóktól mentes. A saját felszerelést a ténylegesen átadott képekkel mutatjuk be.

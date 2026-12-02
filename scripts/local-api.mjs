@@ -40,5 +40,5 @@ export function localApi() {
       }
     })
   }
-  return { name: 'halalesetutan-local-api', configureServer: attach, configurePreviewServer: attach }
+  return { name: 'halalesetutan-local-api', configureServer: attach }
 }

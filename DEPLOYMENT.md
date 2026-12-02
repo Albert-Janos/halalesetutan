@@ -1,6 +1,6 @@
 # Fejlesztői futtatás és integráció
 
-A `npm run dev` és a build utáni `npm run preview` helyben a statikus oldalt és az API-t is kiszolgálja. A helyi adatbázis memóriában fut. A Node-verziót a `.node-version` rögzíti. A `npm test` helyi SQLite-on és injektált HTTP-tesztválaszokkal fut.
+A `npm run dev` helyben az oldalt és az API-t is kiszolgálja. A build utáni Astro `npm run preview` a statikus kimenet átnézésére szolgál. A helyi adatbázis memóriában fut. A Node-verziót a `.node-version` rögzíti. A `npm test` helyi SQLite-on és injektált HTTP-tesztválaszokkal fut.
 
 ## Cloudflare Pages előkészítés
 

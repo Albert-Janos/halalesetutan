@@ -1,0 +1,27 @@
+---
+import { ArrowRight, ShieldCheck, Truck, Wrench } from '@lucide/astro'
+import Commercial from '../layouts/Commercial.astro'
+import { journeyLink } from '../routes'
+---
+<Commercial title="Rólunk · diszkrét helyszíni segítség" description="Ismerje meg, hogyan egyeztetünk a munkáról, hogyan őrizzük meg a helyszín diszkrécióját és hogyan segítünk távoli ügyintézésnél.">
+  <section class="landing-hero">
+    <div class="wrap landing-hero-grid">
+      <div class="landing-copy"><h1>Felkészült csapat, személyes egyeztetés</h1><p class="lead">Munkatársunkkal beszélhet arról, mi történt és mire van szüksége. A felméréstől az átadásig egyértelműen egyeztetjük a teendőket.</p></div>
+      <figure class="scene photo-slot"><img src="/illustrations/felszereles.svg" alt="Előkészített felszerelés, illusztráció" width="640" height="420" /><figcaption>Felkészülés a munkára · illusztráció</figcaption></figure>
+    </div>
+  </section>
+  <section class="section wrap">
+    <h2>Amiben számíthat ránk</h2>
+    <dl class="about-principles">
+      <div><dt><ShieldCheck />Bizalmas egyeztetés</dt><dd>A feladathoz szükséges információkat beszéljük meg. A személyes tárgyakkal kapcsolatos döntéseket Ön hozza meg.</dd></div>
+      <div><dt><Truck />Diszkrét kiszállás</dt><dd>Jelöletlen járművel érkezünk. Ha nem tud jelen lenni, előre egyeztethetjük a kulcsátadást és az átvételt.</dd></div>
+      <div><dt><Wrench />Felkészülés a helyszínre</dt><dd>A munkához szükséges saját felszerelést a felmért feladat és a helyszín adottságai alapján visszük magunkkal.</dd></div>
+    </dl>
+  </section>
+  <section class="section soft">
+    <div class="wrap split">
+      <figure class="scene photo-slot"><img src="/illustrations/kiszallas.svg" alt="Jelöletlen jármű rajza egy épület előtt" width="640" height="420" loading="lazy" /><figcaption>Diszkrét kiszállás · illusztráció</figcaption></figure>
+      <div><h2>Az átadást előre megbeszéljük</h2><p>A felmérés után tisztázzuk a munkát és a költséget. Átadáskor áttekintjük az elvégzett feladatokat, és megbeszéljük az ingatlan további használatát. Kérésre írásos tájékoztatást adunk az elvégzett munkáról.</p><a class="text-link" href={journeyLink('/kapcsolat/', '/rolunk/')}>Kapcsolat és ajánlatkérés <ArrowRight size={17} /></a></div>
+    </div>
+  </section>
+</Commercial>

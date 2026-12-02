@@ -31,3 +31,18 @@ A teljes kalkuláció, ajánlatküldés, spamvédelem, éles analitika és alold
 | Cloudflare Pages Functions | Wrangler-fordítás és helyi `/api/estimate` HTTP-próba átment |
 
 A külső szolgáltatói válaszokat a tesztek injektálják, valódi e-mail nem ment ki. Élő Resend-kézbesítés és érvényes Turnstile widgettel végzett ellenőrzés a hozzáférések után végezhető el.
+
+## Harmadik fázis · hat aloldal
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Oldaltérkép és statikus build | 7 HTML-oldal, a főoldallal együtt |
+| Reszponzív tördelés | 320, 390, 768 és 1440 px, mind a hét oldalon vízszintes túlcsordulás nélkül |
+| Képi ellenőrzés | Mind a hat aloldal teljes oldalas felvétele átnézve 1440 és 390 px-en, 12 PNG |
+| Akadálymentesség | Axe automatikus WCAG 2.0 és 2.1 A/AA vizsgálat, mind a hat aloldal desktopon és mobilon, 0 jelzett sértés |
+| Metaadatok és navigáció | Egyedi title, H1 és leírás; 34 belső útvonal és szakaszhivatkozás ellenőrizve |
+| Kalkulátor | Mind a hat szolgáltatási választás előtöltése ellenőrizve a megfelelő aloldalról |
+| Ajánlatkérés | Forrás- és beküldési útvonal ellenőrizve a két űrlapnál; a szerver ismeretlen vagy külső útvonalat elutasít |
+| Regresszió | 11 automatizált teszt, Astro build és TypeScript-ellenőrzés |
+
+A fejlesztői végpont hiányzó szolgáltatói konfigurációnál 503 választ ad. A teszt nem küld e-mailt.

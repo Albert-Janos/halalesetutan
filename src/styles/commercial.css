@@ -1,0 +1,56 @@
+.commercial .section { --space: clamp(44px, 5.8vw, 82px); }
+.landing-hero { padding-block: clamp(38px, 6vw, 88px); background: var(--surface); }
+.landing-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(26px, 5vw, 72px); }
+.landing-hero--reverse .landing-hero-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.landing-hero--reverse .commercial-photo { grid-row: 1; grid-column: 1; }
+.landing-hero--wide .landing-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.landing-hero--wide .commercial-photo { min-height: 100%; }
+.landing-hero--wide .commercial-photo-inner { position: absolute; inset: 50% 0 auto; transform: translateY(-50%); }
+.landing-hero--wide .landing-copy { padding-block: 14px; }
+.landing-back, .commercial a.text-link { text-underline-offset: .22em; }
+.landing-back { display: inline-block; color: var(--accent); margin-bottom: 12px; font-size: 15px; }
+.landing-copy h1, .landing-intro h1 { font-size: clamp(34px, 4vw, 57px); text-wrap: balance; }
+.landing-copy .lead, .landing-intro .lead { max-width: 52ch; }
+.landing-intro { max-width: 1280px; }
+.landing-summary { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 18px; color: var(--secondary); font-weight: 650; }
+.commercial-photo { min-width: 0; margin: 0; overflow: hidden; position: relative; border-radius: 14px; background: var(--pale); }
+.commercial-photo-inner { aspect-ratio: 3/2; background: url('/images/service-preview.webp') var(--position)/300% 200% no-repeat; }
+.commercial-photo figcaption { position: absolute; bottom: 10px; right: 10px; background: var(--white); color: var(--primary); padding: 3px 8px; border-radius: 4px; font-size: 13px; }
+.landing-scope { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(20px, 5vw, 66px); }
+.landing-scope dt, .about-principles dt { color: var(--primary); font: 760 20px/1.26 'Manrope Variable', sans-serif; }
+.landing-scope dl > div { padding: 15px 0; border-top: 1px solid var(--border); }
+.landing-scope dd, .about-principles dd { margin-top: 7px; color: var(--muted); }
+.landing-process { background: var(--surface); }
+.landing-process .timeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.landing-price { background: var(--pale); }
+.landing-price-detail { display: grid; gap: 14px; list-style: none; padding: 0; }
+.landing-price-detail li { display: grid; gap: 4px; border-top: 1px solid #b1c6d6; padding-top: 12px; }
+.landing-price-detail strong { color: var(--primary); font: 800 29px/1.2 'Manrope Variable', sans-serif; }
+.landing-related { padding-block: clamp(25px, 4vw, 52px); }
+.landing-related h2 { font-size: 25px; }
+.landing-related ul { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 11px; }
+.price-directory { min-width: 0; }
+.landing-scope .price-directory > div { display: flex; gap: 12px; justify-content: space-between; align-items: baseline; }
+.price-directory dt { font: 600 16px/1.35 'Inter Variable', Inter, sans-serif; }
+.price-directory dt svg { vertical-align: middle; }
+.price-directory dd { color: var(--primary); font-weight: 740; text-align: right; white-space: nowrap; margin: 0; }
+.about-principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 25px; margin-top: 24px; }
+.about-principles > div { padding-top: 17px; border-top: 1px solid var(--border); }
+.about-principles dt { display: flex; align-items: center; gap: 9px; }
+.about-principles svg, .contact-facts svg { color: var(--accent); }
+.contact-landing .contact-grid { align-items: start; }
+.contact-facts { margin-top: 22px; list-style: none; padding: 0; color: var(--secondary); }
+.contact-facts li { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.commercial .area-map + div .text-link, .commercial h2 + p + .text-link { display: inline-block; margin-top: 14px; }
+@media (max-width: 800px) {
+  .landing-process .timeline { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .landing-hero .landing-hero-grid, .landing-scope, .about-principles { grid-template-columns: minmax(0, 1fr); }
+  .landing-hero--reverse .commercial-photo { grid-row: auto; grid-column: auto; }
+  .landing-hero--wide .commercial-photo-inner { position: static; transform: none; }
+  .landing-hero--wide .landing-copy { padding: 0; }
+  .landing-copy h1 { text-wrap: initial; }
+  .landing-scope .price-directory > div { gap: 8px; }
+  .price-directory dd { font-size: 14px; }
+}

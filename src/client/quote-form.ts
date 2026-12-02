@@ -1,3 +1,5 @@
+import { services } from '../site.ts'
+import { pagePath } from '../routes.ts'
 import type { EstimateInput } from '../pricing.config.ts'
 
 type Turnstile = {
@@ -56,6 +58,14 @@ export function wireQuoteForm(form: HTMLFormElement, estimate: () => EstimateInp
   const feedback = form.querySelector<HTMLElement>('.quote-feedback')!
   const status = feedback.querySelector<HTMLElement>('[role="status"]')!
   const key = form.dataset.sitekey
+  const interest = form.dataset.quote === 'standalone'
+    ? services.find(service => service.id === new URLSearchParams(location.search).get('service'))
+    : undefined
+  const interestLabel = form.querySelector<HTMLElement>('[data-interest]')
+  if (interest && interestLabel) {
+    interestLabel.textContent = interest.title
+    interestLabel.hidden = false
+  }
   if (key) button.disabled = false
   let busy = false
   let accepted = false
@@ -69,7 +79,10 @@ export function wireQuoteForm(form: HTMLFormElement, estimate: () => EstimateInp
     event.preventDefault()
     if (!key || busy || accepted || !form.reportValidity()) return
     const values = new FormData(form)
+    const landingPath = pagePath(location.pathname.endsWith('/') ? location.pathname : location.pathname + '/') ?? '/'
+    const sourcePath = pagePath(new URLSearchParams(location.search).get('from')) ?? landingPath
     const input = {
+      sourcePath, landingPath, interestService: interest?.id ?? null,
       name: values.get('name'), phone: values.get('phone'), town: values.get('town'),
       email: values.get('email'), note: values.get('note'), website: values.get('website'),
       privacy: values.has('privacy'), urgency: values.get('urgency') || null, estimate: estimate(),

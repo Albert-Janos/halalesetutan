@@ -1,0 +1,33 @@
+---
+import { Phone } from '@lucide/astro'
+import { site, services } from '../site'
+import { servicePaths } from '../routes'
+
+const { quoteHref = '/kapcsolat/#urlap', carryJourney = false } = Astro.props
+const nav = [['Árak', '/arak/'], ['Rólunk', '/rolunk/'], ['Tudnivalók', '/#tudnivalok'], ['Kapcsolat', '/kapcsolat/']]
+---
+    <footer><div class="wrap">
+      <div class="footer-grid">
+        <div><a class="brand" href="/"><img src="/logos/pajzs.svg" width="43" height="43" alt="" /><span>HALÁLESET<span>UTÁN</span></span></a><p>Diszkrét segítség a nehéz pillanatokban.</p></div>
+        <div><h3>Szolgáltatások</h3>{services.map(service => <a href={servicePaths[service.id]}>{service.title}</a>)}</div>
+        <div><h3>Információ</h3>{nav.map(([label, href]) => <a href={href}>{label}</a>)}<details><summary>Jogi tudnivalók</summary><p>Az adatkezelési és szolgáltatói tájékoztatók az élesítés előtt kerülnek fel.</p></details></div>
+        <div><h3>Elérhetőség</h3><a href={site.tel}>{site.phone}</a><a href={`mailto:${site.email}`}>{site.email}</a><p>{site.area}</p></div>
+      </div>
+      <div class="copyright">© {new Date().getFullYear()} {site.name}</div>
+    </div></footer>
+
+    <div class="mobile-actions"><a class="button" href={site.tel}><Phone size={18} />Telefonhívás</a><a class="button outline" href={quoteHref} data-carry-journey={carryJourney ? "true" : undefined}>Ajánlatkérés</a></div>
+
+<script>
+  import { journeyLink, pagePath, servicePaths } from '../routes'
+  import type { LandingService } from '../routes'
+
+  const link = document.querySelector<HTMLAnchorElement>('[data-carry-journey]')
+  if (link) {
+    const query = new URLSearchParams(location.search)
+    const source = pagePath(query.get('from')) ?? '/arak/'
+    const selection = query.get('service')
+    const service = selection && Object.hasOwn(servicePaths, selection) ? selection as LandingService : undefined
+    link.href = journeyLink('/kapcsolat/', source, service)
+  }
+</script>

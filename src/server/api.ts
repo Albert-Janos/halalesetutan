@@ -92,7 +92,7 @@ export async function quoteEndpoint(
   try {
     const rateKey = 'ip:' + await fingerprint(QUOTE_HMAC_SECRET, ip)
     if (await store.rate(rateKey, now) > 5) return error(429, 'Túl sok próbálkozás. Kérjük, várjon néhány percet, vagy hívjon bennünket.')
-    const { token, ...data } = quote
+    const { token, sourcePath: _sourcePath, landingPath: _landingPath, ...data } = quote
     const verification = await transport('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
       body: new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),

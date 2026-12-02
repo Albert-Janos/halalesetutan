@@ -1,0 +1,30 @@
+---
+import '@fontsource-variable/manrope/wght.css'
+import '@fontsource-variable/inter/wght.css'
+import '../styles/site.css'
+import '../styles/commercial.css'
+import SiteHeader from '../components/SiteHeader.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import { journeyLink } from '../routes'
+import type { LandingService } from '../routes'
+
+const { title, description, service } = Astro.props as { title: string; description: string; service?: LandingService }
+const here = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : Astro.url.pathname + '/'
+const quoteHref = here === '/kapcsolat/' ? '#urlap' : journeyLink('/kapcsolat/', here, service)
+---
+<!doctype html>
+<html lang="hu">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content={description} />
+    <link rel="icon" href="/logos/pajzs.svg" type="image/svg+xml" />
+    <title>{title} | Haláleset Után</title>
+  </head>
+  <body class="commercial">
+    <SiteHeader pricingHref={service ? journeyLink('/arak/', here, service) : '/arak/'} />
+    <main id="tartalom"><slot /></main>
+    <SiteFooter quoteHref={quoteHref} carryJourney={here === "/arak/"} />
+  </body>
+</html>

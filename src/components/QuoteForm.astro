@@ -10,6 +10,7 @@ const available = !!siteKey && /^https:\/\/[^\s]+$/i.test(privacyUrl ?? '')
 <form method="post" action="/api/quote" class:list={[linked ? 'linked-quote' : 'panel quote-panel']} data-quote={linked ? 'linked' : 'standalone'} data-sitekey={available ? siteKey : undefined}>
   {!linked && <h3>Írja meg, miben segíthetünk</h3>}
   <p class="form-note">{available ? 'A felmérés és az ajánlat ingyenes. Munkatársunk telefonon egyeztet Önnel.' : 'Az online ajánlatkérés jelenleg nem elérhető. Telefonon éjjel-nappal segítünk.'}</p>
+  {!linked && <p class="form-note" data-interest hidden></p>}
   <div class="fields">
     <label>Név<input name="name" autocomplete="name" maxlength="100" required /></label>
     <label>Telefonszám<input name="phone" type="tel" autocomplete="tel" maxlength="40" required /></label>
