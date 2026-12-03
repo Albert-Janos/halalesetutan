@@ -20,6 +20,20 @@ export function quantity(value: unknown, integer = false, max = 10000) {
   return Number.isFinite(n) && n >= 0 && n <= max && (integer ? Number.isInteger(n) : Math.abs(n * 100 - Math.round(n * 100)) < 1e-8) ? n : null
 }
 
+// Work in hundredths when checking or splitting decimal quantities.
+export function remainingQuantity(total: number, parts: readonly number[]) {
+  return (Math.round(total * 100) - parts.reduce((sum, part) => sum + Math.round(part * 100), 0)) / 100
+}
+
+export function splitSurface(total: number, fluids: number): EstimateInput['amounts'] | null {
+  const ordinary = remainingQuantity(total, [fluids])
+  return ordinary < 0 ? null : { surface: ordinary, fluidSurface: fluids }
+}
+
+export function splitRemoval(total: number, normal: number, contaminated: number, fluids: number): EstimateInput['amounts'] | null {
+  return remainingQuantity(total, [normal, contaminated, fluids]) === 0 ? { normal, contaminated, fluids } : null
+}
+
 export function parseEstimate(value: unknown, partial = false): EstimateInput | null {
   if (!record(value) || !record(value.amounts)) return null
   const { service, zone, floor, lift } = value
@@ -34,7 +48,7 @@ export function parseEstimate(value: unknown, partial = false): EstimateInput | 
   if (Object.keys(value.amounts).some(id => !hasKey(items, id) || !allowed.includes(id))) return null
   for (const id of Object.keys(items) as Item[]) {
     if (!Object.hasOwn(value.amounts, id)) continue
-    const amount = quantity(value.amounts[id], id === 'textiles')
+    const amount = quantity(value.amounts[id])
     if (amount === null) return null
     if (amount > 0) amounts[id] = amount
   }

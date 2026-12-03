@@ -1,6 +1,6 @@
 import { pagePath } from '../routes.ts'
-import { hasKey, parseEstimate } from '../estimate.ts'
-import { resolveServices, urgencies } from '../pricing.config.ts'
+import { hasKey, parseEstimate, quantity } from '../estimate.ts'
+import { combinedFlow, removal, resolveServices, surfaces, urgencies } from '../pricing.config.ts'
 import type { EstimateInput, Urgency } from '../pricing.config.ts'
 
 export const turnstileAction = 'quote'
@@ -10,6 +10,7 @@ export type Quote = {
   address: string
   timing: string
   step: number | null
+  progress: { surface: number | null; removal: number | null }
   phone: string
   town: string
   email: string
@@ -52,6 +53,15 @@ export function parseQuote(value: Record<string, unknown>): Quote | null {
   const estimate = value.estimate === null && callback
     ? { services: interest, amounts: {}, zone: null, floor: null, lift: null }
     : parseEstimate(value.estimate, callback)
+  const rawProgress = callback ? value.progress : undefined
+  const provisional = rawProgress && typeof rawProgress === 'object' && !Array.isArray(rawProgress)
+    ? rawProgress as Record<string, unknown> : {}
+  const flow = combinedFlow(estimate?.services ?? [])
+  const allowed = [...flow.work, ...flow.extras]
+  const progress = {
+    surface: surfaces.some(id => allowed.includes(id)) ? quantity(provisional.surface) : null,
+    removal: removal.some(id => allowed.includes(id)) ? quantity(provisional.removal) : null,
+  }
   const urgency = callback ? null : value.urgency
   const step = value.step
   const sourcePath = pagePath(value.sourcePath)
@@ -61,5 +71,5 @@ export function parseQuote(value: Record<string, unknown>): Quote | null {
     (!callback && !/^[^\s@<>(),;:"\\]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,63}$/i.test(email)) ||
     (urgency !== null && !hasKey(urgencies, urgency)) ||
     (step !== null && (typeof step !== 'number' || !Number.isInteger(step) || step < 1 || step > 6))) return null
-  return { kind, name, town, address, timing, phone, email, note, token, estimate, urgency, sourcePath, landingPath, step }
+  return { kind, name, town, address, timing, phone, email, note, token, estimate, urgency, sourcePath, landingPath, step, progress }
 }

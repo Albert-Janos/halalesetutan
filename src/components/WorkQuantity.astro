@@ -1,0 +1,57 @@
+---
+import { BedDouble, Box, Calculator, Droplet, LayoutGrid, House, Layers, ScanLine, Sofa, Square, Armchair } from '@lucide/astro'
+import { items } from '../pricing.config'
+import { formatFt, grossPrice } from '../estimate'
+
+const { group } = Astro.props as { group: 'surface' | 'removal' }
+const surface = group === 'surface'
+const presets = surface ? [
+  [ScanLine, 'Egy kisebb folt vagy felület', '1–2 m²', '1,5'],
+  [LayoutGrid, 'Egy szoba egy része', '2–5 m²', '3,5'],
+  [Square, 'Egy kisebb szoba', '5–10 m²', '7,5'],
+  [House, 'Egy nagyobb szoba', '10–20 m²', '15'],
+  [Layers, 'Több helyiség', '20–50 m²', '35'],
+] as const : [
+  [Box, 'Néhány kisebb tárgy', 'kb. 1 m³', '1'],
+  [Sofa, 'Egy ágy vagy kanapé', 'kb. 2 m³', '2'],
+  [BedDouble, 'Egy kisebb szoba berendezése', 'kb. 5–10 m³', '7,5'],
+  [Armchair, 'Több szoba berendezése', 'kb. 10–20 m³', '15'],
+  [House, 'Egy teljes lakás kiürítése', 'kb. 20–40 m³', '30'],
+] as const
+const conditions = surface ? [
+  [Square, 'surface', 'Általános szennyeződés', 'Erősen szennyezett, elhanyagolt felületek.'],
+  [Droplet, 'fluidSurface', 'Testnedvvel szennyezett felület', 'Vérrel vagy más testnedvvel közvetlenül érintett felületek.'],
+] as const : [
+  [Box, 'normal', 'Normál, nem szennyezett állapotúak', 'Hétköznapi bútorok, berendezések és ingóságok.'],
+  [Layers, 'contaminated', 'Erősen szennyezettek', 'Erősen szennyezett, elhanyagolt tárgyak.'],
+  [Droplet, 'fluids', 'Testnedvvel szennyezettek', 'Közvetlenül érintett tárgyak, bútorok és textíliák, beleértve a matracot, ruhát és ágyneműt.'],
+] as const
+const unit = surface ? 'm²' : 'm³'
+---
+<div class="work-quantity" data-group={group} hidden>
+  <label data-group-choice><input type="checkbox" data-enable-group /> {surface ? 'Takarításra, felületfertőtlenítésre is szükség van' : 'Bútorokat vagy más tárgyakat is el kell szállítani'}</label>
+  <div data-group-fields hidden>
+    <fieldset>
+      <legend>{surface ? 'Körülbelül mekkora felületet kell kitakarítani?' : 'Körülbelül mennyi bútort és egyéb tárgyat kell elszállítani?'}</legend>
+      <p class="caption">{surface ? 'Csak a ténylegesen megtisztítandó felületet vegye figyelembe, nem feltétlenül az egész ingatlan alapterületét.' : 'A bútorok, ruhák, ágyneműk és egyéb elszállítandó tárgyak együttes becsült térfogatát adja meg.'}</p>
+      <div class="price-choices">
+        {presets.map(([Icon, label, size, value]) => <label><input type="radio" name={`${group}-preset`} value={value} /><Icon size={20} aria-hidden="true" /><span><strong>{label}</strong><br />{size}</span></label>)}
+        <label><input type="radio" name={`${group}-preset`} value="custom" /><Calculator size={20} aria-hidden="true" /><span><strong>{surface ? 'Saját méret megadása' : 'Saját mennyiség megadása'}</strong></span></label>
+      </div>
+    </fieldset>
+    <label data-total-field hidden>{surface ? 'Teljes kezelendő felület' : 'Teljes elszállítandó térfogat'} ({unit})<input data-total type="text" inputmode="decimal" maxlength="8" /></label>
+    <fieldset data-conditions hidden>
+      <legend>{surface ? 'Milyen jellegű a szennyeződés?' : 'Milyen állapotban vannak az elszállítandó tárgyak?'}</legend>
+      <div class="price-choices">
+        {conditions.map(([Icon, id, label, detail]) => <label data-condition={id}><input type="radio" name={`${group}-condition`} value={id} /><Icon size={20} aria-hidden="true" /><span><strong>{label}</strong><br />{detail}<br /><strong>{formatFt(grossPrice(items[id].net))}/{unit} bruttó</strong><br /><small>{formatFt(items[id].net)}/{unit} nettó</small></span></label>)}
+        <label data-condition="mixed"><input type="radio" name={`${group}-condition`} value="mixed" /><Layers size={20} aria-hidden="true" /><strong>{surface ? 'Mindkét típus előfordul' : 'Vegyes állapotúak'}</strong></label>
+      </div>
+      {!surface && <button class="button outline" type="button" data-switch hidden>Szennyezett tárgyak is vannak</button>}
+    </fieldset>
+    <div data-split hidden>
+      {surface ? <label>A megadott teljes felületből körülbelül mennyi testnedvvel szennyezett? ({unit})<input data-part="fluidSurface" type="text" inputmode="decimal" maxlength="8" /></label> :
+        <div class="fields">{conditions.map(([, id, label]) => <label data-part-label={id}>{label} ({unit})<input data-part={id} type="text" inputmode="decimal" maxlength="8" /></label>)}</div>}
+      <p data-remaining aria-live="polite"></p>
+    </div>
+  </div>
+</div>

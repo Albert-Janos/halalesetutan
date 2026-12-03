@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
-import { estimatePrice, formatFt, parseEstimate, quantity } from '../src/estimate.ts'
+import { estimatePrice, formatFt, parseEstimate, quantity, remainingQuantity, splitRemoval, splitSurface } from '../src/estimate.ts'
 import { combinedFlow, flows, items, pricing, resolveServices } from '../src/pricing.config.ts'
 import type { EstimateInput, Service } from '../src/pricing.config.ts'
 import { estimateEndpoint, quoteEndpoint } from '../src/server/api.ts'
@@ -13,7 +13,7 @@ import { onRequest as pagesQuote } from '../functions/api/quote.ts'
 
 const simple: EstimateInput = { services: ['hagyatek'], amounts: { normal: 5 }, zone: 'budapest', floor: 0, lift: null }
 const combined: EstimateInput = {
-  services: ['halaleset'], amounts: { surface: 5, fluidSurface: 2, contaminated: 3, textiles: 1, ozone: 60, ulv: 60 },
+  services: ['halaleset'], amounts: { surface: 5, fluidSurface: 2, contaminated: 3, fluids: 1, ozone: 60, ulv: 60 },
   zone: 'pest', floor: 0, lift: null,
 }
 const cases = [
@@ -21,9 +21,9 @@ const cases = [
   ['kiürítés lift nélkül', { ...simple, zone: 'pest', floor: 2, lift: false }, 125000, 158750],
   ['kiürítés lifttel', { ...simple, zone: 'pest', floor: 2, lift: true }, 75000, 95250],
   ['testnedves felület', { ...simple, services: ['halaleset'], amounts: { fluidSurface: 2 }, floor: 3, lift: false }, 20000, 25400],
-  ['három zsák textília', { ...simple, services: ['kiurites'], amounts: { textiles: 3 } }, 60000, 76200],
+  ['három köbméter szennyezett textília', { ...simple, services: ['kiurites'], amounts: { fluids: 3 } }, 60000, 76200],
   ['kombinált becslés', combined, 181000, 229870],
-  ['teljes kombináció emeleti felárral', { ...combined, services: ['halaleset', 'kiurites'], amounts: { ...combined.amounts, fluids: 1, textiles: 2 }, floor: 2, lift: false }, 271000, 344170],
+  ['teljes kombináció emeleti felárral', { ...combined, services: ['halaleset', 'kiurites'], amounts: { ...combined.amounts, fluids: 3 }, floor: 2, lift: false }, 271000, 344170],
   ['extrém takarítás, regionális kiszállás', { ...simple, services: ['extrem'], amounts: { contaminated: 1.5, surface: .5 }, zone: 'regional' }, 63000, 80010],
 ] as const
 for (const [name, raw, net, gross] of cases) {
@@ -35,7 +35,6 @@ for (const [name, raw, net, gross] of cases) {
     assert.equal(result.gross, gross)
     assert.equal(result.vat, gross - net)
     assert.equal(result.net, result.work + result.extras + result.floor + result.travel)
-    assert(!result.fees.some(fee => fee.id === 'textiles' && !('textiles' in raw.amounts)))
   })
 }
 for (const [item, limits] of [['ozone', [30, 30.5, 60, 60.5]], ['ulv', [50, 50.5, 100, 100.5]]] as const) {
@@ -254,17 +253,16 @@ test('régi árverzió vagy eltérő jóváhagyott összeg új jóváhagyást ig
 
 test('az egyesített kérdéssor a közös munkákat egyetlen elsődleges tételként tartalmazza', () => {
   const flow = combinedFlow(['halaleset', 'extrem', 'fertotlenites', 'kiurites', 'hagyatek'])
-  assert.deepEqual(new Set(flow.work), new Set(['normal', 'contaminated', 'fluids', 'textiles', 'surface', 'fluidSurface']))
-  assert.equal(flow.work.length, 6)
+  assert.deepEqual(new Set(flow.work), new Set(['normal', 'contaminated', 'fluids', 'surface', 'fluidSurface']))
+  assert.equal(flow.work.length, 5)
   assert.deepEqual(flow.extras, ['ozone', 'ulv'])
-  assert.deepEqual(flow.optionalRemoval, [])
   assert.deepEqual(resolveServices('teljes-koru'), ['halaleset', 'kiurites'])
   const { services, ...legacy } = simple
   assert.deepEqual(parseEstimate({ ...legacy, service: services[0] }), parseEstimate(simple))
   for (const invalid of [[], ['hagyatek', 'hagyatek'], ['hagyatek', 'ismeretlen'], 'hagyatek', ['teljes-koru']]) {
     assert.equal(parseEstimate({ ...simple, services: invalid }), null)
   }
-  assert.equal(parseEstimate({ ...simple, services: ['hagyatek', 'fertotlenites'], amounts: { normal: 5, textiles: 2 } }), null)
+  assert.equal(parseEstimate({ ...simple, services: ['hagyatek', 'fertotlenites'], amounts: { normal: 5, fluids: 2 } }), null)
 })
 
 test('az API egy összevont összeget számol és mindkét e-mail felsorolja a szolgáltatásokat', async t => {
@@ -300,4 +298,32 @@ test('az API egy összevont összeget számol és mindkét e-mail felsorolja a s
     estimate: { ...estimate, services: [...estimate.services].reverse(), amounts: { ...otherAmounts, normal } },
   })).status, 409)
   assert.equal(f.mail.length, 2)
+})
+
+test('a felület vegyes szennyezettsége a teljes mennyiséget osztja fel', () => {
+  assert.deepEqual(splitSurface(10, 2), { surface: 8, fluidSurface: 2 })
+  assert.deepEqual(splitSurface(.3, .1), { surface: .2, fluidSurface: .1 })
+  assert.equal(splitSurface(5, 6), null)
+})
+
+test('a vegyes ingóságok részösszege pontosan egyezik a megadott teljes térfogattal', () => {
+  assert.deepEqual(splitRemoval(10, 6, 3, 1), { normal: 6, contaminated: 3, fluids: 1 })
+  assert.equal(remainingQuantity(.3, [.1, .2]), 0)
+  assert.equal(splitRemoval(10, 6, 3, 2), null)
+  assert.equal(splitRemoval(10, 6, 3, 0), null)
+})
+
+test('a visszahívás a még nem besorolt mennyiségeket ár és kötelező besorolás nélkül továbbítja', async t => {
+  const f = fixture()
+  t.after(() => f.db.close())
+  const response = await f.submit({
+    ...callback, step: 2,
+    estimate: { services: ['halaleset', 'kiurites'], amounts: {}, zone: null, floor: null, lift: null },
+    progress: { surface: 7.5, removal: 2 },
+  })
+  assert.equal(response.status, 201)
+  assert.equal(f.mail.length, 1)
+  assert.match(f.mail[0].payload.text, /szennyezettség egyeztetendő: 7,5 m²/)
+  assert.match(f.mail[0].payload.text, /állapot egyeztetendő: 2 m³/)
+  assert.doesNotMatch(f.mail[0].payload.text, /bruttó összeg/)
 })

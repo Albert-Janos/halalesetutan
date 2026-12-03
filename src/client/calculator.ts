@@ -1,27 +1,31 @@
-import { estimatePrice, formatFt, formatQuantity, lineDescription, needsRemoval, parseEstimate, quantity } from '../estimate.ts'
+import { estimatePrice, formatFt, lineDescription, needsRemoval, parseEstimate, quantity } from '../estimate.ts'
 import type { Estimate } from '../estimate.ts'
-import { combinedFlow, items, parseServices, removal, resolveServices, serviceNames } from '../pricing.config.ts'
-import type { EstimateInput, Item, Service } from '../pricing.config.ts'
+import { combinedFlow, parseServices, removal, resolveServices, serviceNames, surfaces, treatments } from '../pricing.config.ts'
+import type { EstimateInput, Service } from '../pricing.config.ts'
 import { measure } from './measurement.ts'
 import { wireQuoteForm } from './quote-form.ts'
+import { workQuantity } from './work-quantity.ts'
 
 export function wireCalculator(root: HTMLElement) {
   const find = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(key)!
   const stages = [...root.querySelectorAll<HTMLElement>('[data-stage]')]
+  const controls = [...root.querySelectorAll<HTMLInputElement>('[name="price-service"]')]
   const next = find<HTMLButtonElement>('[data-next]')
   const back = find<HTMLButtonElement>('[data-back]')
   const floor = find<HTMLInputElement>('[data-floor]')
   const lift = find<HTMLSelectElement>('[data-lift]')
-  const zone = find<HTMLSelectElement>('[data-zone]')
   const dialog = find<HTMLDialogElement>('dialog')
-  const entries = {} as Partial<Record<Item, string>>
-  const extras = new Set<Item>()
-  const controls = [...root.querySelectorAll<HTMLInputElement>('[name="price-service"]')]
+  const surface = workQuantity(find('[data-group="surface"]'), true)
+  const furniture = workQuantity(find('[data-group="removal"]'), false)
+  const treatmentControls = treatments.map(id => {
+    const card = find(`[data-treatment="${id}"]`)
+    return { id, card, enabled: card.querySelector<HTMLInputElement>('[data-enable-treatment]')!,
+      area: card.querySelector<HTMLElement>('[data-treatment-area]')!,
+      quantity: card.querySelector<HTMLInputElement>('[data-treatment-quantity]')! }
+  })
   let selected = resolveServices(root.dataset.prefill ? new URLSearchParams(location.search).get('service') : null)
-  let flow = combinedFlow(selected)
-  let stage = 1
+  let stage: 1 | 2 | 3 | 4 | 'request' = 1
   let started = false
-  let dirty = false
   let result: Estimate | undefined
   let approved: Estimate | undefined
   let calculation: EstimateInput | undefined
@@ -31,116 +35,59 @@ export function wireCalculator(root: HTMLElement) {
     feedback.hidden = !message
     feedback.textContent = message
   }
-
-  function path() {
-    return [1, ...(flow.work.length ? [2] : []), ...(flow.extras.length ? [3] : []), 4, 5, 6]
-  }
-
-  const displayedStep = () => path().indexOf(stage) + 1
-
-  function activeItems(): readonly Item[] {
-    return [...flow.work, ...flow.extras.filter(id =>
-      flow.optionalRemoval.includes(id) ? dirty : extras.has(id))]
-  }
+  const zone = () => root.querySelector<HTMLInputElement>('[name="zone"]:checked')?.value ?? null
 
   function context(partial: boolean): EstimateInput | null {
-    const amounts: EstimateInput['amounts'] = {}
-    for (const id of activeItems()) {
-      const amount = quantity(entries[id]?.trim() || '0', id === 'textiles')
-      if (amount === null && !partial) return null
-      if (amount) amounts[id] = amount
+    const surfaceAmounts = surface.amounts()
+    const removalAmounts = furniture.amounts()
+    if (!partial && (!surfaceAmounts || !removalAmounts)) return null
+    const amounts = { ...surfaceAmounts, ...removalAmounts }
+    for (const treatment of treatmentControls) {
+      if (treatment.card.hidden || !treatment.enabled.checked) continue
+      const amount = quantity(treatment.quantity.value)
+      if (!amount && !partial) return null
+      if (amount) amounts[treatment.id] = amount
     }
     const raw = {
-      services: selected, amounts, zone: zone.value || null, floor: floor.value === '' ? null : quantity(floor.value, true, 100),
+      services: selected, amounts, zone: zone(), floor: floor.value === '' ? null : quantity(floor.value, true, 100),
       lift: lift.value === '' ? null : lift.value === 'yes',
     }
     return parseEstimate(raw, partial)
   }
 
-  function quantityField(id: Item) {
-    const entry = find<HTMLTemplateElement>(`[data-item="${id}"]`).content.firstElementChild!.cloneNode(true) as HTMLElement
-    const input = entry.querySelector<HTMLInputElement>('input')!
-    input.value = entries[id] ?? '0'
-    input.addEventListener('input', () => { entries[id] = input.value })
-    for (const button of entry.querySelectorAll<HTMLButtonElement>('[data-delta]')) {
-      button.addEventListener('click', () => {
-        const delta = Number(button.dataset.delta) * (id === 'textiles' ? 1 : .5)
-        const current = quantity(input.value, id === 'textiles') ?? 0
-        input.value = formatQuantity(Math.max(0, Math.min(10000, current + delta))).replace(/\s/g, '')
-        entries[id] = input.value
-      })
-    }
-    return entry
-  }
-
-  function renderQuestions() {
-    find('[data-work]').replaceChildren(...flow.work.map(quantityField))
-    find('[data-switch]').hidden = !selected.includes('hagyatek') || selected.includes('kiurites')
-    find('[data-surface-tip]').hidden = !flow.work.some(id => id === 'surface' || id === 'fluidSurface')
-    find('[data-volume-tip]').hidden = !removal.some(id => flow.work.includes(id))
-    find('[data-removal-toggle]').hidden = !flow.optionalRemoval.length
-    find<HTMLInputElement>('[name="dirty-removal"][value="yes"]').checked = dirty
-    find<HTMLInputElement>('[name="dirty-removal"][value="no"]').checked = !dirty
-    find('[data-extra-title]').textContent = !flow.work.length ? 'Válassza ki a kezeléseket' : 'Kiegészítő szolgáltatások'
-    find('[data-extras]').replaceChildren(...flow.extras.flatMap(id => {
-      if (flow.optionalRemoval.includes(id)) return dirty ? [quantityField(id)] : []
-      const section = document.createElement('div')
-      const label = document.createElement('label')
-      const checkbox = document.createElement('input')
-      const field = quantityField(id)
-      checkbox.type = 'checkbox'
-      checkbox.checked = extras.has(id)
-      field.hidden = !checkbox.checked
-      checkbox.addEventListener('change', () => {
-        if (checkbox.checked) extras.add(id)
-        else extras.delete(id)
-        field.hidden = !checkbox.checked
-      })
-      label.append(checkbox, ' ' + items[id].label)
-      section.append(label, field)
-      return [section]
-    }))
-  }
-
-  function show(step: number, focus = true) {
+  function show(step: typeof stage, focus = true) {
     stage = step
     announce('')
-    stages.forEach(section => { section.hidden = Number(section.dataset.stage) !== step })
-    const steps = path()
-    find('[data-step-label]').textContent = `${displayedStep()}. lépés / ${steps.length}`
-    next.hidden = step >= 5
+    stages.forEach(section => { section.hidden = section.dataset.stage !== String(step) })
+    find('[data-step-label]').hidden = step === 'request'
+    find('[data-step-label]').textContent = step === 'request' ? '' : `${step}. lépés / 4`
+    next.hidden = step === 4 || step === 'request'
     next.disabled = step === 1 && !selected.length
-    next.textContent = step === 4 ? 'Becsült ár megtekintése' : 'Tovább'
-    back.hidden = step === 1 || step === 6
-    if (step === 4) {
-      find('[data-access]').hidden = !needsRemoval(context(true)?.amounts ?? {})
+    next.textContent = step === 3 ? 'Becsült ár megtekintése' : 'Tovább'
+    back.hidden = step === 1 || step === 'request'
+    if (step === 3) {
+      find('[data-access]').hidden = !needsRemoval(furniture.amounts() ?? {})
       find('[data-lift-label]').hidden = !(Number(floor.value) > 0)
     }
     if (focus) stages.find(section => !section.hidden)?.querySelector('h3')?.focus()
   }
 
   function select(services: Service[]) {
-    const previouslyActive = activeItems()
     selected = services
-    flow = combinedFlow(selected)
-    for (const id of extras) {
-      if (!flow.extras.includes(id)) extras.delete(id)
-    }
-    const retained = previouslyActive.filter(id => flow.extras.includes(id) && (quantity(entries[id]) ?? 0) > 0)
-    dirty = flow.optionalRemoval.length > 0 && (dirty || retained.some(id => flow.optionalRemoval.includes(id)))
-    for (const id of retained) {
-      if (!flow.optionalRemoval.includes(id)) extras.add(id)
-    }
-    const active = activeItems()
-    for (const id of Object.keys(entries) as Item[]) {
-      if (!active.includes(id)) delete entries[id]
-    }
-    if (!removal.some(id => active.includes(id))) {
-      floor.value = ''
-      lift.value = ''
-    }
     for (const control of controls) control.checked = selected.some(id => id === control.value)
-    renderQuestions()
+    const flow = combinedFlow(selected)
+    const allowed = [...flow.work, ...flow.extras]
+    surface.configure(surfaces.filter(id => allowed.includes(id)), selected.includes('halaleset'), false)
+    furniture.configure(removal.filter(id => allowed.includes(id)), selected.includes('kiurites') || selected.includes('hagyatek'),
+      selected.includes('hagyatek') && !selected.includes('kiurites') && !selected.includes('extrem'))
+    for (const treatment of treatmentControls) {
+      treatment.card.hidden = !allowed.includes(treatment.id)
+      if (treatment.card.hidden) treatment.enabled.checked = false
+      treatment.area.hidden = !treatment.enabled.checked
+    }
+    find('[data-treatments]').hidden = treatmentControls.every(treatment => treatment.card.hidden)
+    find('[data-treatment-title]').textContent = selected.length === 1 && selected[0] === 'fertotlenites'
+      ? 'Szagtalanítás és fertőtlenítés' : 'Kiegészítő kezelések'
   }
 
   function trackSelection() {
@@ -185,33 +132,39 @@ export function wireCalculator(root: HTMLElement) {
       trackSelection()
     })
   }
-  for (const control of root.querySelectorAll<HTMLInputElement>('[name="dirty-removal"]')) {
-    control.addEventListener('change', () => { dirty = control.value === 'yes'; renderQuestions() })
+  for (const treatment of treatmentControls) {
+    treatment.enabled.addEventListener('change', () => { treatment.area.hidden = !treatment.enabled.checked })
   }
   find('[data-switch]').addEventListener('click', () => {
     const services = parseServices([...selected.filter(id => id !== 'hagyatek'), 'kiurites'])
     if (!services) return
     select(services)
     trackSelection()
-    show(2)
   })
   floor.addEventListener('input', () => { find('[data-lift-label]').hidden = !(Number(floor.value) > 0) })
-  back.addEventListener('click', () => { const steps = path(); show(steps[steps.indexOf(stage) - 1]) })
+  back.addEventListener('click', () => {
+    if (stage === 2) show(1)
+    if (stage === 3) show(2)
+    if (stage === 4) show(3)
+  })
   next.addEventListener('click', () => {
-    const steps = path()
-    if (stage === 1 && !started) trackSelection()
-    if ((stage === 2 || stage === 3) && activeItems().some(id => quantity(entries[id]?.trim() || '0', id === 'textiles') === null)) {
-      announce('Ellenőrizze a mennyiségeket. A zsákszám csak egész szám lehet.')
-      return
-    }
-    if (stage === 4) {
-      if (zone.value === 'outside') {
+    if (stage === 1 && selected.length) {
+      if (!started) trackSelection()
+      show(2)
+    } else if (stage === 2) {
+      if (!surface.amounts() || !furniture.amounts()) {
+        announce('Adja meg a teljes mennyiséget és a szennyezettséget. Vegyes állapotnál a részösszegek egyezzenek a teljes mennyiséggel.')
+        return
+      }
+      show(3)
+    } else if (stage === 3) {
+      if (zone() === 'outside') {
         announce('Ez a helyszín kívül esik a szolgáltatási területen. Kérjen visszahívást vagy egyeztessen telefonon.')
         return
       }
       const input = context(false)
       if (!input) {
-        announce('Ellenőrizze a kiszállási területet, a megadott mennyiségeket és elszállításnál az emeletet, illetve a liftet. Legalább egy munkatétel szükséges.')
+        announce('Válasszon kiszállási területet, és ellenőrizze a mennyiségeket. Elszállításnál adja meg az emeletet és szükség esetén a liftet. Legalább egy munkatétel szükséges.')
         return
       }
       calculation = input
@@ -219,30 +172,36 @@ export function wireCalculator(root: HTMLElement) {
       approved = undefined
       render(result)
       measure('calculator_completed')
+      show(4)
     }
-    show(steps[steps.indexOf(stage) + 1])
   })
   find('[data-request]').addEventListener('click', () => {
     if (!result || !selected.length) return
     approved = result
     find('[data-approved]').textContent = `${serviceNames(selected)} · Bruttó becsült végösszeg: ${formatFt(result.gross)}`
-    show(6)
+    show('request')
     measure('service_request_started')
   })
-  find('[data-view-result]').addEventListener('click', () => show(5))
+  find('[data-view-result]').addEventListener('click', () => show(4))
   find('[data-callback]').addEventListener('click', () => {
     dialog.showModal()
     measure('callback_request_started')
   })
   find('[data-close]').addEventListener('click', () => dialog.close())
-  wireQuoteForm(find<HTMLFormElement>('form[data-kind="service"]'), () => ({ estimate: calculation, approved, step: displayedStep() }), (updated, message) => {
+  wireQuoteForm(find<HTMLFormElement>('form[data-kind="service"]'), () => ({ estimate: calculation, approved, step: 4 }), (updated, message) => {
     result = updated
     approved = undefined
     render(updated)
-    show(5)
+    show(4)
     announce(message)
   })
-  wireQuoteForm(find<HTMLFormElement>('form[data-kind="callback"]'), () => ({ estimate: context(true) ?? undefined, step: displayedStep() }))
+  wireQuoteForm(find<HTMLFormElement>('form[data-kind="callback"]'), () => ({
+    estimate: context(true) ?? undefined, step: stage === 'request' ? 4 : stage,
+    progress: {
+      surface: surface.amounts() ? null : surface.total(),
+      removal: furniture.amounts() ? null : furniture.total(),
+    },
+  }))
   select(selected)
   show(1, false)
   root.classList.add('is-interactive')

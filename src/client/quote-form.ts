@@ -59,6 +59,7 @@ type Context = {
   estimate?: EstimateInput
   approved?: Estimate
   step?: number
+  progress?: { surface: number | null; removal: number | null }
 }
 
 export function wireQuoteForm(form: HTMLFormElement, context: () => Context = () => ({}), refresh?: (estimate: Estimate, message: string) => void) {
@@ -91,11 +92,11 @@ export function wireQuoteForm(form: HTMLFormElement, context: () => Context = ()
     const values = new FormData(form)
     const landingPath = pagePath(location.pathname.endsWith('/') ? location.pathname : location.pathname + '/') ?? '/'
     const sourcePath = pagePath(new URLSearchParams(location.search).get('from')) ?? landingPath
-    const { estimate, approved, step } = context()
+    const { estimate, approved, step, progress } = context()
     if (service && (!estimate || !approved)) return
     const input = {
       kind: service ? 'service' : 'callback',
-      sourcePath, landingPath, interestService: estimate || !interestedServices.length ? null : interest, step: step ?? null,
+      sourcePath, landingPath, interestService: estimate || !interestedServices.length ? null : interest, step: step ?? null, progress,
       name: values.get('name'), phone: values.get('phone'), town: values.get('town'),
       email: values.get('email'), address: values.get('address'), timing: values.get('timing'),
       note: values.get('note'), website: values.get('website'), privacy: values.has('privacy'),

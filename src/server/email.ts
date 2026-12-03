@@ -1,4 +1,4 @@
-import { estimatePrice, formatFt, lineDescription, hasKey } from '../estimate.ts'
+import { estimatePrice, formatFt, formatQuantity, lineDescription, hasKey } from '../estimate.ts'
 import { items, pricing, serviceNames, urgencies } from '../pricing.config.ts'
 import { site } from '../site.ts'
 import type { Quote } from './quote.ts'
@@ -53,6 +53,8 @@ export function quoteEmails(quote: Quote, id: string, received: Date, privacyVer
     subject: callback ? title + (input?.services.length ? ` – ${service}` : '') : `${title} – ${service} – ${quote.town}`,
     ...message(title, [
       row('Kalkuláció azonosítója', id), row('Beérkezés (budapesti idő)', date), ...contact, ...details,
+      ...(quote.progress.surface ? [row('Becsült tisztítandó felület, szennyezettség egyeztetendő', `${formatQuantity(quote.progress.surface)} m²`)] : []),
+      ...(quote.progress.removal ? [row('Becsült elszállítandó térfogat, állapot egyeztetendő', `${formatQuantity(quote.progress.removal)} m³`)] : []),
       ...(quote.step ? [row('Kalkuláció lépése', String(quote.step))] : []),
       ...(quote.urgency ? [row('Sürgősség', urgencies[quote.urgency])] : []),
       ...(quote.timing ? [row('Kívánt időpont', quote.timing)] : []),

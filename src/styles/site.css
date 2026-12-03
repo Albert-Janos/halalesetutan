@@ -297,3 +297,10 @@ footer :focus-visible, .callout :focus-visible { outline-color: #b6d2e5; }
 }
 
 #kalkulator, .calculator #arak { scroll-margin-top: 16px; }
+.work-quantity + .work-quantity:not([hidden]) { border-top: 1px solid var(--border); padding-top: 1rem; }
+.work-quantity [data-group-fields]:not([hidden]) { display: grid; gap: .9rem; }
+.work-quantity [data-group-choice] { margin-bottom: .5rem; }
+.work-quantity [data-split] p { margin-top: .5rem; }
+.work-quantity [data-switch] { margin-top: .65rem; }
+.price-preview [data-treatment] { margin-top: .5rem; }
+.price-preview [data-treatment-area], .price-preview [data-lift-label] { margin-top: .5rem; }

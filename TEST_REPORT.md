@@ -104,7 +104,7 @@ Mobil Lighthouse laboreredmények a helyi statikus buildről. Az indexelési til
 
 ## Tételes egységáras kalkulátor
 
-- A teljes Node tesztcsomag 21 tesztje átment. Tartalmazza a Budapest, Pest és regionális kiszállást, a liftfeltételt, a testnedves felületet, a textilzsákot, az ózon és ULV határértékeit, valamint a 229 870 és 344 170 Ft-os kombinációt. Ellenőrzi a kliens és az API számszaki egyezését, az árverzió-váltást, a szerveroldali árszámítást és a visszaélésszűrést is.
+- A teljes Node tesztcsomag 21 tesztje átment. Tartalmazza a Budapest, Pest és regionális kiszállást, a liftfeltételt, a testnedves felületet, az ózon és ULV határértékeit, valamint a 229 870 és 344 170 Ft-os kombinációt. Ellenőrzi a kliens és az API számszaki egyezését, az árverzió-váltást, a szerveroldali árszámítást és a visszaélésszűrést is.
 - Az Astro build és a TypeScript/Astro diagnosztika sikeres. A hét kereskedelmi oldal megmaradt.
 - A helyi Chromium mind a hat kalkulátorútvonalat bejárta. Ellenőrizve az előválasztás, az üres lépések átugrása, a tizedesvessző, a kiegészítők ki- és bekapcsolása, a szennyezett tárgyak miatti átvezetés, az emelet, az eredmény és a visszahívó ablak bezárása. A szimulált régi ár után a felület ismét jóváhagyást kért és megőrizte az űrlap adatait.
 - Mind a hét oldalt 320, 390, 768 és 1440 px-en ellenőriztem. A nyilvános árlista mindhárom táblázata elfért vízszintes görgetés nélkül. A hét oldal meta robots beállítása és az elavult árkommunikáció eltávolítása ellenőrizve.

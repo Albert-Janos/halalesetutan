@@ -1,57 +1,69 @@
 ---
-import { flows, items, pricing } from '../pricing.config'
-import type { Item } from '../pricing.config'
+import { Boxes, Brush, House, MapPin, ShieldPlus, Sparkles, SprayCan, Wind } from '@lucide/astro'
+import { flows, items, pricing, treatments } from '../pricing.config'
+import type { Service } from '../pricing.config'
 import { formatFt, grossPrice, unitLabel } from '../estimate'
 import { site } from '../site'
 import QuoteForm from './QuoteForm.astro'
+import WorkQuantity from './WorkQuantity.astro'
+
+const icons = { halaleset: Brush, kiurites: Boxes, hagyatek: House, extrem: Sparkles, fertotlenites: ShieldPlus }
 ---
 <div class="panel price-preview" id="price-preview" data-prefill={Astro.props.prefill || undefined}>
   <p class="eyebrow" data-step-label></p>
   <section data-stage="1">
-    <h3 tabindex="-1">Miben kér segítséget?</h3>
+    <h3 tabindex="-1">Miben segíthetünk?</h3>
     <p>Egyszerre több szolgáltatást is kiválaszthat.</p>
     <div class="price-choices service-choices">
-      {Object.entries(flows).map(([id, flow]) => <label>
-        <input type="checkbox" name="price-service" value={id} />
+      {Object.entries(flows).map(([id, flow]) => { const Icon = icons[id as Service]; return <label>
+        <input type="checkbox" name="price-service" value={id} /><Icon size={20} aria-hidden="true" />
         <span><strong>{flow.title}</strong><br />{flow.description}</span>
-      </label>)}
+      </label> })}
     </div>
   </section>
   <section data-stage="2" hidden>
     <h3 tabindex="-1">Munkamennyiségek</h3>
-    <p data-surface-tip>Csak a ténylegesen kezelendő felületet mérje. Ugyanazt a felületet egyszer adja meg.</p>
-    <p data-volume-tip>1 m³ egy 1 méter hosszú, széles és magas térfogat. Egy tárgyat csak egy kategóriába írjon be. A zsákban megadott textíliát ne számítsa a térfogathoz.</p>
-    <button class="button outline" type="button" data-switch hidden>Szennyezett tárgyak is vannak</button>
-    <div data-work></div>
+    <WorkQuantity group="surface" />
+    <WorkQuantity group="removal" />
   </section>
   <section data-stage="3" hidden>
-    <h3 tabindex="-1" data-extra-title>Kiegészítő szolgáltatások</h3>
-    <p>Ugyanazt a felületet, tárgyat vagy textíliát csak egyszer adja meg. A kezelendő felület mérete eltérhet a helyiség alapterületétől. A kezelések alkalmazhatóságát munkatársunk ellenőrzi. Az ULV nem helyettesíti a szükséges mechanikai tisztítást vagy felületkezelést.</p>
-    <fieldset data-removal-toggle hidden>
-      <legend>Szükséges szennyezett bútorok, tárgyak vagy textíliák elszállítása is?</legend>
-      <label><input type="radio" name="dirty-removal" value="yes" /> Igen</label>
-      <label><input type="radio" name="dirty-removal" value="no" checked /> Nem</label>
+    <h3 tabindex="-1">Kiegészítők és munkavégzési helyszín</h3>
+    <fieldset data-treatments hidden>
+      <legend data-treatment-title>Kiegészítő kezelések</legend>
+      <p class="caption">A kezelések alkalmazhatóságát munkatársunk ellenőrzi.</p>
+      {treatments.map(id => {
+        const item = items[id]
+        const Icon = id === 'ozone' ? Wind : SprayCan
+        return <div data-treatment={id}>
+          <div class="price-choices"><label>
+            <input type="checkbox" data-enable-treatment /><Icon size={20} aria-hidden="true" />
+            <span><strong>{item.label}</strong><br />{id === 'ozone' ? 'Kellemetlen, tartós szagok kezelésére.' : 'Kiegészítő fertőtlenítő kezelés.'}
+              <br /><strong>{formatFt(grossPrice(item.net))}/{unitLabel(id)} bruttó</strong><br /><small>{formatFt(item.net)}/{unitLabel(id)} nettó</small>
+            </span>
+          </label></div>
+          <label data-treatment-area hidden>A kezelendő helyiségek összesített alapterülete (m²)<input data-treatment-quantity type="text" inputmode="decimal" maxlength="8" /></label>
+        </div>
+      })}
     </fieldset>
-    <div data-extras></div>
-  </section>
-  <section data-stage="4" hidden>
-    <h3 tabindex="-1">Kiszállás és munkavégzési körülmények</h3>
     <fieldset data-access hidden>
       <legend>Elszállítás a helyszínről</legend>
-      <label>Emelet (földszint: 0)<input data-floor type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
-      <label data-lift-label>Van a lehordáshoz használható lift?
-        <select data-lift><option value="">Válasszon</option><option value="yes">Igen</option><option value="no">Nem</option></select>
+      <label>Melyik emeleten található az ingatlan? (földszint: 0)<input data-floor type="number" min="0" max="100" step="1" inputmode="numeric" /></label>
+      <label data-lift-label hidden>Használható a lift a bútorok és tárgyak lehordásához?
+        <select data-lift><option value="">Válasszon</option><option value="yes">Igen</option><option value="no">Nem / nincs lift</option></select>
       </label>
     </fieldset>
-    <label>Hol található az ingatlan?
-      <select data-zone>
-        <option value="">Válasszon kiszállási területet</option>
-        {Object.entries(pricing.zones).map(([id, zone]) => <option value={id}>{zone.label}</option>)}
-        <option value="outside">Budapesttől 100 km-en kívül</option>
-      </select>
-    </label>
+    <fieldset>
+      <legend>Hol található az ingatlan?</legend>
+      <div class="price-choices">
+        {Object.entries(pricing.zones).map(([id, zone]) => <label>
+          <input type="radio" name="zone" value={id} /><MapPin size={20} aria-hidden="true" />
+          <span><strong>{zone.label}</strong><br />{zone.net ? `Bruttó ${formatFt(grossPrice(zone.net))}` : 'Ingyenes'}</span>
+        </label>)}
+        <label><input type="radio" name="zone" value="outside" /><MapPin size={20} aria-hidden="true" /><strong>Budapesttől 100 km-en kívül</strong></label>
+      </div>
+    </fieldset>
   </section>
-  <section data-stage="5" hidden>
+  <section data-stage="4" hidden>
     <h3 tabindex="-1">Tételes árbecslés</h3>
     <p data-result-service></p>
     <dl class="estimate-items" data-lines></dl>
@@ -60,7 +72,7 @@ import QuoteForm from './QuoteForm.astro'
     <p>A kalkulált ár az Ön által megadott mennyiségeken alapul. A munkavégzés részleteit és a végleges árat munkatársunk egyezteti Önnel.</p>
     <button type="button" class="button" data-request>Megfelel az ár, kérem a szolgáltatást</button>
   </section>
-  <section data-stage="6" hidden>
+  <section data-stage="request" hidden>
     <h3 tabindex="-1">Szolgáltatási igény</h3>
     <p data-approved></p>
     <button type="button" class="button outline" data-view-result>A tételes kalkuláció megtekintése</button>
@@ -80,20 +92,6 @@ import QuoteForm from './QuoteForm.astro'
     <h3 id="callback-title">Visszahívást kérek</h3>
     <QuoteForm />
   </dialog>
-  {Object.entries(items).map(([id, item]) => <template data-item={id}>
-    <div class="quantity-item">
-      <label for={`amount-${id}`}>{item.label}</label>
-      <p class="caption"><strong>{formatFt(grossPrice(item.net))}/{unitLabel(id as Item)} bruttó</strong> · {formatFt(item.net)} nettó</p>
-      {'block' in item && <p class="caption">A kezelendő helyiségek összesített alapterületét adja meg.</p>}
-      {id === 'fluidSurface' && <p class="caption">{pricing.materialHandlingNet ? 'A munkavégzési segédanyagok kezelésének díját a kalkulátor automatikusan hozzáadja.' : 'A szokásos munkavégzési segédanyagok kezelése az ár része.'}</p>}
-      <div class="quantity-controls">
-        <button type="button" data-delta="-1" aria-label={`Csökkentés: ${item.label}`}>−</button>
-        <input type="text" id={`amount-${id}`} inputmode={item.unit === 'zsák' ? 'numeric' : 'decimal'} maxlength="8" value="0" />
-        <button type="button" data-delta="1" aria-label={`Növelés: ${item.label}`}>+</button>
-        <span>{item.unit}</span>
-      </div>
-    </div>
-  </template>)}
   <noscript><p>Az árbecsléshez JavaScript szükséges. <a href={site.tel}>Telefonon is kérhet segítséget.</a></p></noscript>
 </div>
 

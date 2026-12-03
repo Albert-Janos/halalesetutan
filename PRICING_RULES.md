@@ -4,12 +4,12 @@ A nettó árak, a kiszállási zónák, az emeleti felár, az ÁFA és az automa
 
 ## Mennyiségek és díjak
 
-- A köbméter és a ténylegesen kezelendő felület tizedes mennyiség is lehet. A magyar tizedesvessző elfogadott. Zsák és emelet csak egész szám. A jelenlegi beviteli korlát tételenként 10 000 egység, legfeljebb két tizedesjegy, és legfeljebb 100 emelet.
-- A különböző szennyezettségű tárgyak és felületek külön munkatételek. Minden mennyiség csak a hozzá tartozó kategóriában szerepelhet. A zsákban megadott textíliát a térfogatba nem szabad beleszámítani. A zsák literben megadott mérete még nincs véglegesítve.
+- A köbméter és a ténylegesen kezelendő felület tizedes mennyiség is lehet. A magyar tizedesvessző elfogadott. Az emelet csak egész szám lehet. A jelenlegi beviteli korlát tételenként 10 000 egység, legfeljebb két tizedesjegy, és legfeljebb 100 emelet.
+- A különböző szennyezettségű tárgyak és felületek külön munkatételek. Minden mennyiség csak a hozzá tartozó kategóriában szerepelhet. A haláleset során szennyezett ruházat, ágynemű, matrac, kárpit és más textília a testnedvvel szennyezett tárgyak köbméterben elszámolt kategóriájába tartozik.
 - Ózonnál megkezdett 30 m² és ULV-nél megkezdett 50 m² adja a számlázott egységek számát. Mindkét kezelésnél a kezelendő helyiségek összesített alapterületét kell megadni. A kezelések alkalmazhatósága helyszínfüggő.
 - A kiszállás egyszer kerül a becslésbe. Budapesten ingyenes. Pest vármegye és a vármegyén kívüli, Budapesttől legfeljebb 100 km-re eső helyszín külön kategória. Távolabbi címnél visszahívás vagy telefonos egyeztetés érhető el.
 - Emeleti felár csak elszállítással járó munkánál, használható lift hiányában és az emelet számával arányosan kerül a becslésbe. Munkánként egyszer számít.
-- A testnedves felület kezelésénél a szokásos segédanyagkezelés az egységár része. A konfiguráció `materialHandlingNet` mezőjével később külön, egyszeri automatikus díj állítható be. Ez független az ügyfél elszállítandó textíliáitól. Az anyagkezelést a tényleges besorolás és a vonatkozó követelmények szerint kell egyeztetni.
+- A testnedves felület kezelésénél a szokásos segédanyagkezelés az egységár része. A konfiguráció `materialHandlingNet` mezőjével később külön, egyszeri automatikus díj állítható be. Az ügyféltől elszállítandó textíliák az elszállított térfogatba tartoznak. Az anyagkezelést a tényleges besorolás és a vonatkozó követelmények szerint kell egyeztetni.
 - A nettó tételeket egész forintra kerekítjük és összeadjuk. Az ÁFA a teljes nettó összegből, egész forintra kerekítve készül. A bruttó becslés a nettó összeg és az ÁFA összege. Nincs minimum munkadíj vagy éjszakai felár.
 
 ## Kérdéssorok
@@ -17,7 +17,7 @@ A nettó árak, a kiszállási zónák, az emeleti felár, az ÁFA és az automa
 | Szolgáltatás | Elsődleges mennyiségek | Kiegészítők |
 |---|---|---|
 | Haláleset utáni takarítás | Általánosan szennyezett és testnedves felületek | Választható szennyezett tárgyak és textíliák, ózon, ULV |
-| Haláleset utáni kiürítés | Normál, szennyezett és testnedves tárgyak, szennyezett textíliák | Felületkezelések, ózon, ULV |
+| Haláleset utáni kiürítés | Normál, erősen szennyezett és testnedves tárgyak a ruházattal és textíliákkal együtt | Felületkezelések, ózon, ULV |
 | Normál lakás- és hagyatékkiürítés | Nem szennyezett tárgyak térfogata | Szennyezett tárgyaknál átvezetés a haláleset utáni kiürítésbe a normál térfogat megőrzésével |
 | Extrém takarítás | Normál és szennyezett lomok, általánosan szennyezett és testnedves felületek | Ózon, ULV |
 | Fertőtlenítés és szagtalanítás | Választott felületkezelés, ózon vagy ULV | Több kezelés kombinálható |
